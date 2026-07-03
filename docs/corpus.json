@@ -1,0 +1,83 @@
+[
+  {
+    "id": "RE-RERA-LANDLORD-TENANT",
+    "title_en": "RERA Law No. 26 of 2007 — Landlord-Tenant Relationship",
+    "title_ar": "قانون مؤسسة التنظيم العقاري رقم 26 لسنة 2007 — علاقة المؤجر والمستأجر",
+    "source": "Dubai Law No. 26 of 2007 regulating the relationship between Landlords and Tenants, as amended by Law No. 33 of 2008",
+    "text_en": "The relationship between landlords and tenants in Dubai is governed by Law No. 26 of 2007. Rent increases must follow the RERA Rental Increase Calculator (based on the RERA Rent Index), which caps annual increases on a sliding scale depending on how far current rent sits below the market average — 0% if within 10% of market rate, up to 20% if more than 40% below market rate. A landlord must give 90 days' written notice before a rent increase or before terminating a contract for personal use or sale of the property at renewal. Tenants who register a lease via Ejari gain legal standing to dispute unfair increases through the Rental Disputes Settlement Centre (RDSC).",
+    "text_ar": "تخضع العلاقة بين الملاك والمستأجرين في دبي لأحكام القانون رقم 26 لسنة 2007. يجب أن تتبع زيادات الإيجار حاسبة مؤشر الإيجار الصادرة عن مؤسسة التنظيم العقاري (ريرا)، والتي تحدد سقفاً للزيادة السنوية وفق شريحة متدرجة حسب انخفاض الإيجار الحالي عن متوسط السوق. يجب على المالك تقديم إشعار كتابي مدته 90 يوماً قبل زيادة الإيجار أو قبل إنهاء العقد عند التجديد لأغراض الاستخدام الشخصي أو البيع. يكتسب المستأجر الذي يسجل عقده عبر نظام إيجاري صفة قانونية للاعتراض على الزيادات غير العادلة أمام مركز فض المنازعات الإيجارية.",
+    "tags": ["RERA", "rent increase", "landlord", "tenant", "Ejari", "rental disputes"]
+  },
+  {
+    "id": "RE-ESCROW-LAW",
+    "title_en": "Escrow Law No. 8 of 2007 — Off-Plan Buyer Protection",
+    "title_ar": "قانون الضمان رقم 8 لسنة 2007 — حماية مشتري العقارات على الخارطة",
+    "source": "Dubai Law No. 8 of 2007 Concerning Real Estate Registration, as it relates to escrow accounts for off-plan sales",
+    "text_en": "Developers selling off-plan property in Dubai must deposit buyer payments into a project-specific escrow account regulated by RERA, and may only withdraw funds against verified construction progress. A developer must first register the project with the Dubai Land Department (DLD) and obtain an Oqood (pre-registration) before marketing units. Off-plan buyers register their interest as Oqood, which converts to a full title deed upon project completion and final payment. If a project is delayed or cancelled, escrow-held funds provide a layer of protection, though buyers should still verify a developer's track record and the project's escrow account number before paying a reservation deposit.",
+    "text_ar": "يجب على المطورين الذين يبيعون عقارات على الخارطة في دبي إيداع مدفوعات المشترين في حساب ضمان خاص بالمشروع تشرف عليه مؤسسة التنظيم العقاري، ولا يجوز له سحب الأموال إلا مقابل تقدم إنشائي موثق. يجب على المطور أولاً تسجيل المشروع لدى دائرة الأراضي والأملاك والحصول على رقم عقود مبدئي (عقود) قبل تسويق الوحدات. يسجل مشترو العقارات على الخارطة اهتمامهم عبر نظام عقود، الذي يتحول إلى سند ملكية كامل عند اكتمال المشروع والسداد النهائي.",
+    "tags": ["escrow", "off-plan", "Oqood", "developer", "DLD", "buyer protection"]
+  },
+  {
+    "id": "RE-DLD-FEES",
+    "title_en": "Dubai Land Department Transfer Fees",
+    "title_ar": "رسوم النقل لدى دائرة الأراضي والأملاك في دبي",
+    "source": "Dubai Land Department fee schedule",
+    "text_en": "Property transfers in Dubai attract a DLD registration fee of 4% of the sale price, typically split evenly between buyer and seller in practice, though this is negotiable between the parties and often paid fully by the buyer in current market practice. Off-plan units registered under Oqood attract an initial registration fee of 4% of the purchase price at the time of the sales contract, credited toward the final transfer fee on completion. Additional standard costs include a DLD administration fee (a flat fee, typically AED 430 for the title deed issuance), and, if a mortgage is involved, a mortgage registration fee of 0.25% of the loan amount plus a flat processing fee.",
+    "text_ar": "تُفرض على عمليات نقل ملكية العقارات في دبي رسوم تسجيل لدى دائرة الأراضي والأملاك بنسبة 4% من سعر البيع، وتُقسّم عادة بالتساوي بين البائع والمشتري في الممارسة العملية، رغم أن ذلك قابل للتفاوض بين الطرفين وغالباً ما يتحمله المشتري بالكامل وفق ممارسات السوق الحالية. تخضع الوحدات على الخارطة المسجلة بموجب عقود لرسم تسجيل أولي بنسبة 4% من سعر الشراء عند توقيع عقد البيع، يُخصم من رسم النقل النهائي عند الاكتمال. تشمل التكاليف الإضافية القياسية رسم إداري لدائرة الأراضي والأملاك ورسم تسجيل رهن عقاري بنسبة 0.25% من قيمة القرض في حال وجود تمويل.",
+    "tags": ["DLD", "transfer fee", "4%", "registration fee", "mortgage fee"]
+  },
+  {
+    "id": "RE-GOLDEN-VISA",
+    "title_en": "Golden Visa via Real Estate Investment",
+    "title_ar": "التأشيرة الذهبية عبر الاستثمار العقاري",
+    "source": "UAE Federal Decree-Law on Entry and Residence of Foreigners, Cabinet Resolution on the Golden Visa property investment route",
+    "text_en": "A foreign national who owns UAE property (or properties) with a combined value of at least AED 2,000,000 may apply for a 10-year renewable Golden Visa, provided the property is not financed through a loan, or if financed, that at least AED 2,000,000 of the property's value is paid off (rules on off-plan and mortgaged property eligibility are set by the relevant Cabinet Resolution and may require the property to be complete or the buyer to make a specified minimum equity payment). The visa extends to the investor's spouse and children, and does not require a UAE sponsor or employer. Property must be held for a minimum period as prescribed by the relevant authority, and the visa can be revoked if the qualifying property is sold below the required threshold before the minimum holding period.",
+    "text_ar": "يجوز لأي أجنبي يمتلك عقاراً أو عقارات في دولة الإمارات بقيمة إجمالية لا تقل عن 2,000,000 درهم التقدم للحصول على تأشيرة ذهبية قابلة للتجديد لمدة 10 سنوات، بشرط ألا يكون العقار ممولاً بقرض، أو في حال التمويل أن يكون قد سدد ما لا يقل عن 2,000,000 درهم من قيمة العقار. تشمل التأشيرة زوج/زوجة المستثمر وأبناءه، ولا تتطلب كفيلاً أو صاحب عمل إماراتياً. يجب الاحتفاظ بالعقار لمدة دنيا محددة من الجهة المختصة، ويمكن إلغاء التأشيرة في حال بيع العقار المؤهل دون الحد الأدنى المطلوب قبل انتهاء مدة الاحتفاظ الدنيا.",
+    "tags": ["Golden Visa", "2 million", "residency", "investment", "10-year visa"]
+  },
+  {
+    "id": "RE-MORTGAGE-CAPS",
+    "title_en": "UAE Central Bank Mortgage Loan-to-Value Caps",
+    "title_ar": "سقوف نسبة القرض إلى القيمة الصادرة عن مصرف الإمارات المركزي",
+    "source": "UAE Central Bank mortgage lending regulations",
+    "text_en": "The UAE Central Bank sets maximum Loan-to-Value (LTV) ratios for mortgages. For a first property purchase by an expatriate (non-UAE national), the maximum LTV is 80% of the property value for properties valued at or below AED 5,000,000, and 70% for properties valued above AED 5,000,000. For a second or subsequent property, the maximum LTV drops to 65% regardless of price, for expatriates. UAE nationals receive more favorable caps: 80% for properties up to AED 5,000,000, and 85% for properties below AED 5,000,000 on a first purchase in some bank policies, though banks may apply stricter internal limits. Off-plan property purchases are typically capped at a lower LTV, often 50%, reflecting the higher risk profile. All ratios are regulatory ceilings — individual banks may lend less based on their own credit policy and the applicant's Debt Burden Ratio (DBR), which UAE Central Bank rules cap at a maximum of 50% of gross monthly income across all debt obligations including the new mortgage.",
+    "text_ar": "يحدد مصرف الإمارات المركزي الحد الأقصى لنسبة القرض إلى القيمة للرهون العقارية. بالنسبة للمقيم الأجنبي عند شراء أول عقار، تبلغ النسبة القصوى 80% من قيمة العقار للعقارات التي تبلغ قيمتها 5,000,000 درهم أو أقل، و70% للعقارات التي تتجاوز قيمتها 5,000,000 درهم. بالنسبة للعقار الثاني أو ما بعده، تنخفض النسبة القصوى إلى 65% بغض النظر عن السعر بالنسبة للمقيمين الأجانب. تخضع مشتريات العقارات على الخارطة عادة لسقف أقل، غالباً 50%. تُعد هذه النسب حدوداً تنظيمية قصوى، وقد تطبق البنوك حدوداً داخلية أكثر صرامة استناداً إلى سياستها الائتمانية ونسبة عبء الدين للمتقدم، والتي يحددها المصرف المركزي بحد أقصى 50% من إجمالي الدخل الشهري.",
+    "tags": ["mortgage", "LTV", "loan to value", "DBR", "debt burden ratio", "expat", "central bank"]
+  },
+  {
+    "id": "RE-EJARI",
+    "title_en": "Ejari Tenancy Contract Registration",
+    "title_ar": "تسجيل عقد الإيجار عبر نظام إيجاري",
+    "source": "Dubai Land Department Ejari system regulations",
+    "text_en": "Ejari is Dubai's mandatory online system for registering tenancy contracts, administered by RERA under the Dubai Land Department. Registration is required for a lease to be legally enforceable and is a prerequisite for several government services, including DEWA (utilities) connection, visa applications tied to a residential address, and school enrolment. Landlords or their registered real estate agents typically initiate Ejari registration, requiring the tenancy contract, passport/Emirates ID copies of both parties, the title deed or landlord's authorization, and payment of a standard registration fee (typically around AED 220, plus a small knowledge and innovation fee). An unregistered tenancy contract significantly weakens a tenant's position in a rental dispute before the Rental Disputes Settlement Centre.",
+    "text_ar": "إيجاري هو النظام الإلكتروني الإلزامي في دبي لتسجيل عقود الإيجار، وتديره مؤسسة التنظيم العقاري تحت مظلة دائرة الأراضي والأملاك. التسجيل مطلوب لكي يكون عقد الإيجار نافذاً قانوناً، وهو شرط مسبق للعديد من الخدمات الحكومية، بما في ذلك توصيل هيئة كهرباء ومياه دبي وطلبات التأشيرة المرتبطة بعنوان سكني والتسجيل المدرسي. عادة ما يبادر الملاك أو وكلاؤهم العقاريون المسجلون بتسجيل إيجاري، ويتطلب ذلك عقد الإيجار ونسخاً من جواز السفر أو الهوية الإماراتية لكلا الطرفين وسند الملكية أو تفويض المالك ودفع رسم تسجيل قياسي.",
+    "tags": ["Ejari", "tenancy registration", "DEWA", "rental dispute", "lease"]
+  },
+  {
+    "id": "RE-SERVICE-CHARGES",
+    "title_en": "Service Charges and the RERA Service Charge Index",
+    "title_ar": "رسوم الخدمات ومؤشر رسوم الخدمات الصادر عن ريرا",
+    "source": "RERA Service Charge Index and Jointly Owned Property Law (Dubai Law No. 6 of 2019)",
+    "text_en": "Owners of units in a jointly owned property (apartment buildings, gated communities) pay annual service charges to a building's Owners Association or appointed management company, covering common area maintenance, security, facilities, insurance, and a reserve fund contribution. Service charges are set per square foot and published in the RERA Service Charge Index, which owners and buyers can use to benchmark whether a building's charges are in line with comparable properties in the same area. Buyers of a resale unit should request the seller's service charge payment history, since unpaid service charges attach to the unit and can block a resale transfer at the DLD until cleared.",
+    "text_ar": "يدفع مالكو الوحدات في العقارات المشتركة الملكية (المباني السكنية والمجتمعات المسورة) رسوماً سنوية للخدمات لجمعية الملاك أو شركة الإدارة المعينة، تغطي صيانة المناطق المشتركة والأمن والمرافق والتأمين والمساهمة في صندوق الاحتياطي. تُحدد رسوم الخدمات لكل قدم مربع وتُنشر في مؤشر رسوم الخدمات الصادر عن ريرا. يجب على مشتري الوحدات المعاد بيعها طلب سجل مدفوعات رسوم الخدمات من البائع، إذ إن الرسوم غير المسددة ترتبط بالوحدة ويمكن أن تعرقل نقل الملكية لدى دائرة الأراضي والأملاك حتى تسويتها.",
+    "tags": ["service charge", "owners association", "jointly owned property", "reserve fund"]
+  },
+  {
+    "id": "RE-FREEHOLD-AREAS",
+    "title_en": "Freehold vs. Leasehold Ownership for Foreigners",
+    "title_ar": "التملك الحر مقابل التملك بالإيجار الطويل للأجانب",
+    "source": "Dubai Law No. 7 of 2006 Concerning Real Property Registration in the Emirate of Dubai",
+    "text_en": "Foreign nationals (non-GCC) may only own freehold property in designated freehold areas of Dubai, such as Downtown Dubai, Dubai Marina, Palm Jumeirah, Business Bay, Jumeirah Village Circle, and Dubai Hills Estate, among others designated by government decree. Outside these designated areas, foreigners may only acquire leasehold rights, typically for a term of up to 99 years, rather than full freehold title. GCC nationals have broader ownership rights across additional areas. Freehold ownership grants full title registered at the DLD, including the right to sell, lease, or bequeath the property, whereas leasehold rights are a long-term usufruct interest recorded against the property without full title transfer.",
+    "text_ar": "لا يجوز للأجانب من غير مواطني دول مجلس التعاون الخليجي تملك العقارات تملكاً حراً إلا في المناطق المخصصة للتملك الحر في دبي، مثل وسط مدينة دبي ومرسى دبي ونخلة جميرا والخليج التجاري وقرية جميرا الدائرية وتلال دبي، من بين مناطق أخرى محددة بمرسوم حكومي. خارج هذه المناطق المحددة، لا يجوز للأجانب سوى الحصول على حقوق إيجار طويل الأجل، عادة لمدة تصل إلى 99 عاماً، بدلاً من التملك الحر الكامل. يمنح التملك الحر سنداً كاملاً مسجلاً لدى دائرة الأراضي والأملاك، بما في ذلك الحق في البيع أو التأجير أو التوريث.",
+    "tags": ["freehold", "leasehold", "foreign ownership", "designated areas", "99 years"]
+  },
+  {
+    "id": "RE-RENTAL-DISPUTE",
+    "title_en": "Rental Disputes Settlement Centre (RDSC) Process",
+    "title_ar": "إجراءات مركز فض المنازعات الإيجارية",
+    "source": "Dubai Decree No. 26 of 2013 establishing the Rental Disputes Settlement Centre",
+    "text_en": "Disputes between landlords and tenants in Dubai — over rent increases, eviction notices, maintenance obligations, or security deposit refunds — are heard by the Rental Disputes Settlement Centre (RDSC), a specialized tribunal separate from Dubai's general civil courts. A claim generally requires the tenancy contract to be Ejari-registered. Filing can be done online, and cases below a certain claim value may be resolved through a summary procedure with a faster hearing date. RDSC judgments can typically be appealed once to an appellate panel within the same centre before matters could, in limited circumstances, proceed further through the court system.",
+    "text_ar": "تُنظر النزاعات بين الملاك والمستأجرين في دبي بشأن زيادات الإيجار أو إشعارات الإخلاء أو التزامات الصيانة أو استرداد مبلغ التأمين أمام مركز فض المنازعات الإيجارية، وهو هيئة قضائية متخصصة منفصلة عن محاكم دبي المدنية العامة. تتطلب المطالبة عموماً أن يكون عقد الإيجار مسجلاً عبر نظام إيجاري. يمكن تقديم الدعوى إلكترونياً، وقد تُحل القضايا التي تقل عن قيمة مطالبة معينة عبر إجراء مستعجل بجلسة أسرع.",
+    "tags": ["RDSC", "rental dispute", "eviction", "security deposit", "Ejari"]
+  }
+]
