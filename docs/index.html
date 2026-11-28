@@ -15,10 +15,10 @@
   })();
 </script>
 <title>UAE Real Estate Buyer Assistant — property search, mortgage & Golden Visa, in one chat</title>
-<meta name="description" content="A multi-agent assistant for UAE property buyers: structured property search, mortgage LTV/DBR and Golden Visa eligibility calculators, and RERA/DLD regulatory Q&A — bilingual EN/AR, runs entirely in your browser.">
+<meta name="description" content="An AI agent for UAE property buyers: search listings, check what you can afford, fees and Golden Visa, compare and shortlist — bilingual EN/AR, runs in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   /* Metal theme — taken from the chrome human in assets/metal-human.mp4.
      (Previous amber/teal palette: accent #d9a356 / #eab876, accent-2 #3e8e7e / #5aab99,
@@ -39,9 +39,9 @@
     --muted:#9aa6ba;
     --faint:#66738a;
     --radius:3px;
-    --display:'Newsreader', serif;
-    --body:'Inter', sans-serif;
-    --mono:'IBM Plex Mono', monospace;
+    --display:'Unbounded', sans-serif;
+    --body:'Instrument Sans', sans-serif;
+    --mono:'JetBrains Mono', monospace;
   }
   *{box-sizing:border-box;}
   body{
@@ -105,8 +105,8 @@
   header{border-bottom:1px solid var(--border); background:rgba(3,4,8,0.62); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); position:sticky; top:0; z-index:50;}
   .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 0;}
   .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text);}
-  .brand svg{width:22px; height:22px;}
-  .brand-text{font-family:var(--display); font-style:italic; font-size:1.1rem;}
+  .brand-mark{height:30px; width:auto; display:block;}
+  .brand-text{font-family:var(--display); font-weight:500; font-size:0.9rem; letter-spacing:0.01em;}
   .brand-text .dim{font-style:normal; color:var(--muted); font-size:0.8em;}
   .nav-links{display:flex; gap:20px; align-items:center; font-size:0.85rem;}
   .nav-links a{color:var(--muted); text-decoration:none;}
@@ -115,8 +115,8 @@
   .hero{padding:56px 0 30px;}
   .eyebrow{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent-2-bright); margin-bottom:18px; display:flex; align-items:center; gap:10px;}
   .eyebrow::before{content:''; width:24px; height:1px; background:var(--accent-2-bright);}
-  h1{font-family:var(--display); font-weight:500; font-size:clamp(2.1rem,4.6vw,3.2rem); line-height:1.12; margin:0 0 18px; max-width:700px;}
-  h1 em{font-style:italic; font-weight:400; color:var(--accent-bright); background:var(--chrome); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  h1{font-family:var(--display); font-weight:500; font-size:clamp(1.7rem,3.6vw,2.6rem); line-height:1.2; letter-spacing:-0.02em; margin:0 0 18px; max-width:700px;}
+  h1 em{font-style:normal; font-weight:500; color:var(--accent-bright); background:var(--chrome); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
   .lede{color:var(--muted); max-width:580px; margin:0 0 34px; font-size:1.02rem;}
 
   /* ---- buyer profile strip: the signature element, fills in live as slots are extracted ---- */
@@ -134,8 +134,8 @@
   /* ---- chat shell ---- */
   .chat-shell{background:rgba(14,19,28,0.78); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--border-strong); border-radius:var(--radius); overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,0.45);}
   .chat-shell::before{content:''; display:block; height:2px; background:linear-gradient(90deg, var(--accent), var(--accent-2));}
-  .chat-log{max-height:520px; overflow-y:auto; padding:22px 22px 8px; display:flex; flex-direction:column; gap:16px;}
-  .msg{max-width:82%; padding:12px 16px; border-radius:var(--radius); font-size:0.94rem; white-space:normal;}
+  .chat-log{overflow-y:auto; display:flex; flex-direction:column; gap:16px;}
+  .msg{max-width:88%; padding:12px 16px; border-radius:var(--radius); font-size:0.94rem; white-space:normal;}
   .msg.bot{background:var(--surface-2); align-self:flex-start; border-left:2px solid var(--accent-2);}
   .msg.bot[dir="rtl"]{border-left:none; border-right:2px solid var(--accent-2); text-align:right;}
   .msg.user{background:rgba(185,198,224,0.12); align-self:flex-end; border-right:2px solid var(--accent); color:var(--text);}
@@ -187,22 +187,83 @@
 
   .section{padding:64px 0;}
   .section-eyebrow{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent-2-bright); margin-bottom:10px;}
-  h2{font-family:var(--display); font-weight:500; font-size:1.75rem; margin:0;}
+  h2{font-family:var(--display); font-weight:500; font-size:1.4rem; letter-spacing:-0.01em; margin:0;}
   .agent-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); margin-top:26px;}
   .agent-card{background:rgba(6,8,13,0.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding:20px;}
-  .agent-name{font-family:var(--display); font-style:italic; font-size:1.05rem; color:var(--accent-bright); margin-bottom:6px;}
+  .agent-name{font-family:var(--display); font-weight:500; font-size:0.9rem; color:var(--accent-bright); margin-bottom:6px;}
   .agent-desc{font-size:0.83rem; color:var(--muted);}
   .stack-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px;}
   .stack-tag{font-family:var(--mono); font-size:0.72rem; color:var(--muted); border:1px solid var(--border); padding:5px 11px; border-radius:100px;}
 
-  footer{border-top:1px solid var(--border); padding:30px 0; font-size:0.82rem; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;}
+  footer{border-top:1px solid var(--border); margin-top:24px; padding:30px 0 90px; font-size:0.82rem; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;}
+  footer.wrap{padding-top:30px; padding-bottom:56px;}
   footer a{color:var(--muted); text-decoration:none;}
   footer a:hover{color:var(--accent-bright);}
 
   @media (max-width:640px){
-    .chat-input-row{flex-direction:column;}
-    #sendBtn{padding:12px;}
     .msg{max-width:92%;}
+  }
+
+
+
+  /* ---- app layout (full-screen, sidebar left like a chat app) ---- */
+  html,body{height:100%;}
+  body{overflow:hidden;}
+  .app{display:grid; grid-template-columns:272px minmax(0,1fr); height:100vh; height:100dvh; transition:grid-template-columns .25s ease, opacity .9s ease;}
+  .app.side-hidden{grid-template-columns:0 minmax(0,1fr);}
+  html.intro-on .app{opacity:0; pointer-events:none;}
+  .side{background:rgba(4,6,10,0.92); border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0; overflow:hidden; padding:14px 12px; gap:10px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);}
+  .app.side-hidden .side{visibility:hidden; padding:0; border:none;}
+  .side-top{display:flex; align-items:center; justify-content:space-between; padding:4px 6px 8px;}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); min-width:0;}
+  .brand-mark{height:26px; width:auto; display:block;}
+  .brand-text{font-family:var(--display); font-weight:500; font-size:0.8rem; letter-spacing:0.01em; line-height:1.25;}
+  .side-close{display:none; background:none; border:none; color:var(--muted); font-size:1rem; cursor:pointer;}
+  .new-chat{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-strong); background:rgba(185,198,224,0.06); color:var(--text); font-family:var(--body); font-size:0.88rem; cursor:pointer; transition:all .2s ease; text-align:start;}
+  .new-chat:hover{border-color:var(--accent); background:rgba(185,198,224,0.12);}
+  .new-chat span{color:var(--accent-bright); font-size:1.05rem; line-height:1;}
+  .new-chat b{font-weight:500;}
+  .side-scroll{flex:1; min-height:0; overflow-y:auto;}
+  .side-h{font-family:var(--mono); font-size:0.66rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--faint); margin:10px 6px 4px;}
+  .chat-list{display:flex; flex-direction:column; gap:2px;}
+  .chat-item{padding:8px 10px; border-radius:8px; font-size:0.84rem; color:var(--muted); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .chat-item:hover{background:rgba(185,198,224,0.06); color:var(--text);}
+  .chat-item.active{background:rgba(185,198,224,0.12); color:var(--text);}
+  .side-mem{border-top:1px solid var(--border); padding-top:4px; max-height:38%; overflow-y:auto;}
+  .mem-list{display:flex; flex-direction:column; gap:2px;}
+  .mem-row{display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:5px 8px; border-radius:8px; font-size:0.8rem;}
+  .mem-row i{font-style:normal; color:var(--faint); font-family:var(--mono); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap;}
+  .mem-row b{font-weight:500; color:var(--accent-bright); text-align:end; overflow-wrap:anywhere;}
+  .mem-empty{font-size:0.76rem; color:var(--faint); padding:2px 8px; line-height:1.5;}
+  .mem-clear{align-self:flex-start; background:none; border:none; color:var(--faint); font-family:var(--mono); font-size:0.68rem; padding:4px 8px; cursor:pointer;}
+  .mem-clear:hover{color:var(--accent-bright);}
+  .side-foot{padding:4px 8px 0; font-size:0.78rem;}
+  .side-foot a{color:var(--faint); text-decoration:none;}
+  .side-foot a:hover{color:var(--accent-bright);}
+
+  .scrim{display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:70;}
+  .chat-main{min-width:0; min-height:0; display:flex; flex-direction:column; background:rgba(6,8,13,0.66); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);}
+  .chat-head{display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid var(--border);}
+  .head-left{display:flex; align-items:center; gap:12px;}
+  .side-toggle{background:none; border:1px solid var(--border-strong); color:var(--muted); border-radius:8px; width:34px; height:30px; cursor:pointer; font-size:1rem;}
+  .side-toggle:hover{color:var(--accent-bright); border-color:var(--accent);}
+  .chat-log{flex:1; min-height:0; max-height:none; overflow-y:auto; padding:26px max(20px, calc((100% - 780px) / 2)) 12px;}
+  .composer{padding:0 max(20px, calc((100% - 780px) / 2)) 14px;}
+  .composer .quick-chips{padding:0 0 12px;}
+  .composer .chat-input-row{padding:8px 8px 8px 16px; border:1px solid var(--border-strong); border-radius:16px; background:rgba(14,19,28,0.9); align-items:center;}
+  .composer #chatInput{background:transparent; border:none; padding:8px 0; border-radius:0;}
+  .composer #chatInput:focus{border:none;}
+  .composer .chat-input-row:focus-within{border-color:var(--accent);}
+  .composer #sendBtn{padding:9px 20px; border-radius:11px;}
+  .disclaimer{text-align:center; font-size:0.7rem; color:var(--faint); margin-top:8px;}
+  @media (max-width:760px){
+    .app, .app.side-hidden{grid-template-columns:1fr;}
+    .side, .app.side-hidden .side{position:fixed; inset:0 auto 0 0; width:280px; z-index:80; transform:translateX(-100%); transition:transform .25s ease; visibility:visible; padding:14px 12px; border-right:1px solid var(--border);}
+    .app.side-open .side{transform:none;}
+    .app.side-open .scrim{display:block;}
+    .side-close{display:inline-block;}
+    .chat-log{padding:18px 14px 8px;}
+    .composer{padding:0 12px 10px;}
   }
 
   /* ---- agent UI ---- */
@@ -247,89 +308,46 @@
 <canvas id="introCanvas" aria-hidden="true"></canvas>
 <button class="intro-skip" id="introSkip" type="button" aria-label="Skip intro animation">Skip</button>
 
-<header>
-  <div class="wrap nav">
-    <a href="#" class="brand">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M3 21V9l9-6 9 6v12" stroke="#c9d3e6" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 21v-7h6v7" stroke="#6f8fd8" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      <span class="brand-text">Dubai Buyer Assistant <span class="dim">/ multi-agent</span></span>
-    </a>
-    <nav class="nav-links">
-      <a href="#architecture">Architecture</a>
-      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-  </div>
-</header>
-
-<svg class="skyline" viewBox="0 0 980 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="10" y="24" width="18" height="40"/><rect x="34" y="10" width="14" height="54"/><rect x="54" y="30" width="22" height="34"/>
-  <rect x="82" y="4" width="10" height="60"/><rect x="98" y="20" width="16" height="44"/><rect x="120" y="34" width="20" height="30"/>
-  <rect x="146" y="14" width="12" height="50"/><rect x="164" y="26" width="24" height="38"/><path d="M200 64V16l6-8 6 8v48z"/>
-  <rect x="220" y="32" width="18" height="32"/><rect x="244" y="8" width="10" height="56"/><rect x="260" y="24" width="20" height="40"/>
-</svg>
-
-<section class="hero">
-  <div class="wrap">
-    <div class="eyebrow">RERA · DLD · Central Bank mortgage rules · EN / AR</div>
-    <h1>Search property. Check the mortgage.<br>Ask what the <em>law</em> says. One chat.</h1>
-    <p class="lede">An agent for UAE property buyers: it plans the steps, searches listings, solves what you can afford, checks mortgage, fees and Golden Visa, compares options, remembers your shortlist and checks its own numbers. No API key, runs in your browser.</p>
-
-    <div class="profile-strip" id="profileStrip"></div>
-
-    <div class="chat-shell">
-      <div class="chat-head">
-        <div class="chat-title">Buyer agent — runs in your browser, no API key</div>
-        <div class="lang-toggle">
-          <button id="langEn" class="active" onclick="setLang('en')">EN</button>
-          <button id="langAr" onclick="setLang('ar')">AR</button>
-        </div>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="side-top">
+      <a href="#" class="brand">
+        <img class="brand-mark" src="assets/uae-mark.png" alt=""><span class="brand-text">Dubai Buyer Assistant</span>
+      </a>
+      <button class="side-close" id="sideClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <button class="new-chat" id="newChat" type="button"><span>＋</span><b id="newChatLbl">New chat</b></button>
+    <div class="side-scroll">
+      <div class="side-h" id="chatsH">Chats</div>
+      <div class="chat-list" id="chatList"></div>
+    </div>
+    <div class="side-mem">
+      <div class="side-h" id="memH">Memory</div>
+      <div class="mem-list" id="memList"></div>
+      <button class="mem-clear" id="memClear" type="button">✕ Reset memory</button>
+    </div>
+    <div class="side-foot"><a href="https://github.com/saoodalam07/AI-Chatbot-1" target="_blank" rel="noopener">GitHub</a></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="chat-main">
+    <div class="chat-head">
+      <div class="head-left"><button class="side-toggle" id="sideToggle" type="button" aria-label="Menu">☰</button><div class="chat-title">Buyer agent</div></div>
+      <div class="lang-toggle">
+        <button id="langEn" class="active" onclick="setLang('en')">EN</button>
+        <button id="langAr" onclick="setLang('ar')">AR</button>
       </div>
-      <div class="chat-log" id="chatLog"></div>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="composer">
       <div class="quick-chips" id="quickChips"></div>
       <div class="chat-input-row">
         <input id="chatInput" type="text" placeholder="Ask in plain words — e.g. 2-bed in Dubai Marina under 2m">
-        <button id="sendBtn" onclick="sendMessage()">Send</button>
+        <button id="sendBtn" onclick="sendMessage()" aria-label="Send">Send</button>
       </div>
+      <div class="disclaimer">Informational only — not a substitute for a RERA-licensed broker or mortgage advisor.</div>
     </div>
-  </div>
-</section>
-
-<section class="section" id="architecture">
-  <div class="wrap">
-    <div class="section-eyebrow">How it works</div>
-    <h2>A real agent loop — understand, plan, act, verify, answer</h2>
-    <div class="agent-grid">
-      <div class="agent-card"><div class="agent-name">Understand</div><div class="agent-desc">Reads one message as a set of goals (search, afford, fees, visa, compare…) and labels every amount by the words around it — income, debt, cash, price — never by its size.</div></div>
-      <div class="agent-card"><div class="agent-name">Plan</div><div class="agent-desc">Turns the goals into ordered tool steps. If something is missing it asks for exactly that one thing and picks up where it left off — it never invents your income or a price.</div></div>
-      <div class="agent-card"><div class="agent-name">Act</div><div class="agent-desc">Runs tools and chains them: your income sets a price ceiling for the search; a failed search widens filters in the open, one visible step at a time.</div></div>
-      <div class="agent-card"><div class="agent-name">Verify</div><div class="agent-desc">Before answering, re-checks its own draft: every figure must trace to a tool output, verdicts are re-derived, results must satisfy the filters shown, law answers must cite a source.</div></div>
-      <div class="agent-card"><div class="agent-name">Remember</div><div class="agent-desc">Keeps your profile, shortlist and last calculation for the session, so "what if the rate is 5.5%?" or "compare the first two" just work.</div></div>
-      <div class="agent-card"><div class="agent-name">Hand off</div><div class="agent-desc">Packages your profile, shortlist and contact into a broker packet and records a qualified lead — only after you give contact details.</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="padding-top:0;">
-  <div class="wrap">
-    <div class="section-eyebrow">Under the hood</div>
-    <h2>Rules, not guesses</h2>
-    <p class="lede" style="max-width:640px;">All money maths is deterministic code, and law answers come from a cited knowledge base. The rules in the demo corpus (LTV caps, DLD fees, Golden Visa threshold) are a point-in-time snapshot — confirm them with the bank, DLD or ICP before you act.</p>
-    <div class="stack-row">
-      <span class="stack-tag">Hybrid BM25 + similarity search</span>
-      <span class="stack-tag">Affordability solver</span>
-      <span class="stack-tag">Mortgage LTV/DBR calculator</span>
-      <span class="stack-tag">Golden Visa eligibility</span>
-      <span class="stack-tag">Planner + self-check</span>
-      <span class="stack-tag">Session memory</span>
-      <span class="stack-tag">Bilingual EN/AR</span>
-      <span class="stack-tag">FastAPI backend (see /app)</span>
-    </div>
-  </div>
-</section>
-
-<footer class="wrap">
-  <span>UAE Real Estate Buyer Assistant — informational only, not a substitute for a RERA-licensed broker or mortgage advisor.</span>
-  <a href="https://github.com/" target="_blank" rel="noopener">Source</a>
-</footer>
+  </main>
+</div>
 
 <script src="assets/human-points.js"></script>
 <script src="assets/intro.js"></script>
@@ -510,8 +528,9 @@
     let html = `<div class="answer">${esc(r.answer).replace(/\n/g, '<br>')}</div>`;
     r.blocks.forEach(b => { if (BLOCK[b.type]) html += BLOCK[b.type](b.data, t); });
     if (r.lead) html += `<div class="lead-banner"><span>${t.leadNote}</span></div>`;
-    html += agentPanel(r, t);
+    if (r.plan.length || r.checks.length) html += agentPanel(r, t);
     addMessage('bot', html, r.language === 'ar' ? 'rtl' : 'ltr');
+    if (cur) { cur.sugg = r.suggestions; cur.ask = r.ask; }
     renderChips(r.suggestions, r.ask);
     renderProfileStrip();
   }
@@ -521,26 +540,80 @@
     box.innerHTML = label + sugg.map(s => `<div class="quick-chip${s.slot?' example':''}" data-text="${esc(s.text)}">${esc(s.label)}</div>`).join('');
     box.querySelectorAll('.quick-chip').forEach(el => el.addEventListener('click', () => sendText(el.dataset.text)));
   }
+  // ---- sidebar: memory + chats ----
+  const SIDE = {
+    en: {newChat:'New chat', memory:'Memory', chats:'Chats', reset:'Reset memory', none:'Nothing remembered yet. Tell me your budget, area or income.', untitled:'New chat',
+         budget:'Budget', area:'Area', beds:'Bedrooms', income:'Income', cash:'Cash', price:'Price', saved:'Shortlist', rent:'Rent', focus:'Viewing'},
+    ar: {newChat:'محادثة جديدة', memory:'الذاكرة', chats:'المحادثات', reset:'امسح الذاكرة', none:'لا شيء محفوظ بعد. أخبرني بميزانيتك أو المنطقة أو دخلك.', untitled:'محادثة جديدة',
+         budget:'الميزانية', area:'المنطقة', beds:'الغرف', income:'الدخل', cash:'النقد', price:'السعر', saved:'القائمة', rent:'الإيجار', focus:'قيد العرض'},
+  };
+  let chats = [], cur = null;
   function renderProfileStrip(){
-    const strip = document.getElementById('profileStrip'), p = session.profile, t = L[currentLang];
-    const items = [
-      ['budget', p.budget != null ? AEDs(p.budget) : t.budget, p.budget != null],
-      ['area', p.area || t.area, !!p.area],
-      ['beds', p.bedrooms != null ? (p.bedrooms === 0 ? 'studio' : p.bedrooms + (p.bedrooms_op === 'min' ? '+' : '') + 'BR') : t.beds, p.bedrooms != null],
-      ['income', p.income != null ? AEDs(p.income) + '/mo' : t.inc, p.income != null],
-    ];
-    if (p.cash != null) items.push(['cash', t.cash + ' ' + AEDs(p.cash), true]);
-    if (p.price != null) items.push(['price', t.prc + ' ' + AEDs(p.price), true]);
-    if (session.shortlist.length) items.push(['sl', '★ ' + session.shortlist.length + ' ' + t.saved, true]);
-    const any = Object.keys(p).length || session.shortlist.length;
-    strip.innerHTML = items.map(([k, v, on]) => `<div class="slot-chip ${on ? 'filled' : ''}">${esc(v)}</div>`).join('') +
-      (any ? `<div class="slot-chip reset" onclick="resetMemory()">✕ ${t.reset}</div>` : '');
+    const t = SIDE[currentLang], p = session.profile, rows = [];
+    if (p.budget != null) rows.push([t.budget, AEDs(p.budget)]);
+    if (p.area) rows.push([t.area, p.area]);
+    if (p.bedrooms != null) rows.push([t.beds, p.bedrooms === 0 ? 'studio' : p.bedrooms + (p.bedrooms_op === 'min' ? '+' : '')]);
+    if (p.income != null) rows.push([t.income, AEDs(p.income) + '/mo']);
+    if (p.cash != null) rows.push([t.cash, AEDs(p.cash)]);
+    if (p.price != null) rows.push([t.price, AEDs(p.price)]);
+    if (p.rent_annual != null) rows.push([t.rent, AEDs(p.rent_annual) + '/yr']);
+    if (session.shortlist.length) rows.push([t.saved, '★ ' + session.shortlist.length]);
+    document.getElementById('memList').innerHTML = rows.length
+      ? rows.map(([k, v]) => `<div class="mem-row"><i>${esc(k)}</i><b>${esc(v)}</b></div>`).join('')
+      : `<div class="mem-empty">${t.none}</div>`;
+    document.getElementById('memClear').style.display = rows.length ? '' : 'none';
+    document.getElementById('memClear').textContent = '✕ ' + t.reset;
+    document.getElementById('newChatLbl').textContent = t.newChat;
+    document.getElementById('memH').textContent = t.memory;
+    document.getElementById('chatsH').textContent = t.chats;
+    const list = chats.filter(c => c.title);
+    document.getElementById('chatList').innerHTML = list.map(c => `<div class="chat-item${c === cur ? ' active' : ''}" data-id="${c.id}" title="${esc(c.title)}">${esc(c.title)}</div>`).join('');
+    document.querySelectorAll('.chat-item').forEach(el => el.addEventListener('click', () => switchChat(el.dataset.id)));
+  }
+  function saveCurrent(){
+    if (!cur) return;
+    cur.html = document.getElementById('chatLog').innerHTML; cur.session = session;
+  }
+  function startChat(){
+    if (cur && !cur.title) { document.getElementById('chatInput').focus(); return; }   // already a blank chat
+    saveCurrent();
+    const keep = session ? JSON.parse(JSON.stringify({profile: session.profile, shortlist: session.shortlist})) : null;
+    session = agent.newSession();
+    if (keep) { session.profile = keep.profile; session.shortlist = keep.shortlist; }
+    cur = {id: String(Date.now()), title: null, html: '', session, sugg: [], ask: null};
+    chats.unshift(cur);
+    document.getElementById('chatLog').innerHTML = '';
+    const r = agent.handle('hi', session); session.turn_count = 0;
+    renderReply(r);
+    document.getElementById('app').classList.remove('side-open');
+    document.getElementById('chatInput').focus();
+  }
+  function switchChat(id){
+    const c = chats.find(x => x.id === id);
+    if (!c || c === cur) { document.getElementById('app').classList.remove('side-open'); return; }
+    saveCurrent();
+    cur = c; session = c.session;
+    document.getElementById('chatLog').innerHTML = c.html;
+    const log = document.getElementById('chatLog'); log.scrollTop = log.scrollHeight;
+    renderChips(c.sugg || [], c.ask || null);
+    renderProfileStrip();
+    document.getElementById('app').classList.remove('side-open');
   }
   function resetMemory(){
     session = agent.newSession();
+    cur.session = session;
     const r = agent.handle('start over', session); session.turn_count = 0;
     renderReply(r);
   }
+  document.getElementById('newChat').addEventListener('click', startChat);
+  document.getElementById('memClear').addEventListener('click', resetMemory);
+  const appEl = document.getElementById('app');
+  document.getElementById('sideToggle').addEventListener('click', () => {
+    if (window.matchMedia('(max-width:760px)').matches) appEl.classList.toggle('side-open');
+    else appEl.classList.toggle('side-hidden');
+  });
+  document.getElementById('sideClose').addEventListener('click', () => appEl.classList.remove('side-open'));
+  document.getElementById('scrim').addEventListener('click', () => appEl.classList.remove('side-open'));
   function setLang(lang){
     currentLang = lang;
     document.getElementById('langEn').classList.toggle('active', lang === 'en');
@@ -557,6 +630,7 @@
     const text = input.value.trim();
     if (!text || busy || !agent) return;
     busy = true; input.value = '';
+    if (cur && !cur.title) cur.title = text.length > 34 ? text.slice(0, 34) + '…' : text;
     const dir = /[؀-ۿ]/.test(text) ? 'rtl' : 'ltr';
     addMessage('user', esc(text), dir);
     const thinking = addMessage('bot', '<span class="dots">…</span>', dir);
@@ -577,6 +651,7 @@
   }
   loadAll().then(a => {
     agent = a; session = agent.newSession();
+    cur = {id: String(Date.now()), title: null, html: '', session, sugg: [], ask: null}; chats = [cur];
     const r = agent.handle('hi', session); session.turn_count = 0;
     renderReply(r);
   }).catch(err => {
