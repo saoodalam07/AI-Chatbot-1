@@ -1,0 +1,527 @@
+[
+ {
+  "name": "search with filters",
+  "turns": [
+   {
+    "say": "2-bed in Dubai Marina under 2m",
+    "expect": {
+     "goals": [
+      "search"
+     ],
+     "blocks": [
+      "properties"
+     ],
+     "answer_has": [
+      "2BR Dubai Marina Sky Tower",
+      "1,980,000"
+     ],
+     "verified": true,
+     "ask": null
+    }
+   }
+  ]
+ },
+ {
+  "name": "new area drops stale unit filters",
+  "turns": [
+   {
+    "say": "2-bed in Dubai Marina under 2m",
+    "expect": {
+     "blocks": [
+      "properties"
+     ]
+    }
+   },
+   {
+    "say": "what about Business Bay under 2m",
+    "expect": {
+     "blocks": [
+      "properties"
+     ],
+     "profile": {
+      "area": "Business Bay",
+      "budget": 2000000
+     },
+     "profile_lacks": [
+      "bedrooms"
+     ],
+     "answer_has": [
+      "Business Bay"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "search without filters asks",
+  "turns": [
+   {
+    "say": "find me a property",
+    "expect": {
+     "goals": [
+      "search"
+     ],
+     "ask": "search_filters",
+     "blocks": []
+    }
+   },
+   {
+    "say": "Business Bay under 1m",
+    "expect": {
+     "goals": [
+      "search"
+     ],
+     "blocks": [
+      "properties"
+     ],
+     "ask": null
+    }
+   }
+  ]
+ },
+ {
+  "name": "afford with income and cash",
+  "turns": [
+   {
+    "say": "I earn 45,000 a month and have 600k saved",
+    "expect": {
+     "goals": [
+      "afford"
+     ],
+     "blocks": [
+      "afford"
+     ],
+     "answer_has": [
+      "4,047,982",
+      "2,477,000"
+     ],
+     "profile": {
+      "income": 45000,
+      "cash": 600000
+     },
+     "verified": true
+    }
+   }
+  ]
+ },
+ {
+  "name": "afford without income asks, then resumes",
+  "turns": [
+   {
+    "say": "how much can I afford?",
+    "expect": {
+     "goals": [
+      "afford"
+     ],
+     "ask": "income",
+     "blocks": []
+    }
+   },
+   {
+    "say": "45000",
+    "expect": {
+     "goals": [
+      "afford"
+     ],
+     "blocks": [
+      "afford"
+     ],
+     "answer_has": [
+      "4,047,982"
+     ],
+     "ask": null
+    }
+   }
+  ]
+ },
+ {
+  "name": "compound goals and pending resume",
+  "turns": [
+   {
+    "say": "Can I afford a 2m flat",
+    "expect": {
+     "goals": [
+      "mortgage"
+     ],
+     "ask": "income"
+    }
+   },
+   {
+    "say": "45000",
+    "expect": {
+     "blocks": [
+      "mortgage"
+     ],
+     "answer_has": [
+      "1,600,000",
+      "8,893"
+     ],
+     "ask": null
+    }
+   }
+  ]
+ },
+ {
+  "name": "mortgage no silent defaults",
+  "turns": [
+   {
+    "say": "mortgage on 1.8m",
+    "expect": {
+     "ask": "income",
+     "blocks": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "what-if on last calc",
+  "turns": [
+   {
+    "say": "I earn 45000 a month",
+    "expect": {
+     "blocks": [
+      "afford"
+     ]
+    }
+   },
+   {
+    "say": "what if the rate is 5.5%?",
+    "expect": {
+     "goals": [
+      "whatif"
+     ],
+     "blocks": [
+      "whatif"
+     ],
+     "answer_has": [
+      "3,663,973"
+     ],
+     "verified": true
+    }
+   }
+  ]
+ },
+ {
+  "name": "what-if without a base",
+  "turns": [
+   {
+    "say": "what if the rate is 6%?",
+    "expect": {
+     "ask": "whatif_base"
+    }
+   }
+  ]
+ },
+ {
+  "name": "search compare shortlist handoff",
+  "turns": [
+   {
+    "say": "apartments in Business Bay under 2m",
+    "expect": {
+     "blocks": [
+      "properties"
+     ]
+    }
+   },
+   {
+    "say": "compare the first two",
+    "expect": {
+     "goals": [
+      "compare"
+     ],
+     "blocks": [
+      "compare"
+     ]
+    }
+   },
+   {
+    "say": "save the first one",
+    "expect": {
+     "goals": [
+      "shortlist"
+     ],
+     "shortlist_len": 1
+    }
+   },
+   {
+    "say": "send this to a broker",
+    "expect": {
+     "goals": [
+      "handoff"
+     ],
+     "ask": "contact",
+     "blocks": [
+      "handoff"
+     ],
+     "lead": false
+    }
+   },
+   {
+    "say": "Ali 0501234567",
+    "expect": {
+     "goals": [
+      "handoff"
+     ],
+     "lead": true,
+     "ask": null
+    }
+   }
+  ]
+ },
+ {
+  "name": "compare without results asks",
+  "turns": [
+   {
+    "say": "compare the first two",
+    "expect": {
+     "ask": "compare_refs"
+    }
+   }
+  ]
+ },
+ {
+  "name": "fees stated price",
+  "turns": [
+   {
+    "say": "fees on 1.8m",
+    "expect": {
+     "goals": [
+      "fees"
+     ],
+     "blocks": [
+      "fees"
+     ],
+     "answer_has": [
+      "72,000",
+      "72,430"
+     ],
+     "verified": true
+    }
+   }
+  ]
+ },
+ {
+  "name": "fees without price asks",
+  "turns": [
+   {
+    "say": "what are the transaction fees?",
+    "expect": {
+     "goals": [
+      "fees"
+     ],
+     "ask": "price"
+    }
+   }
+  ]
+ },
+ {
+  "name": "golden visa threshold",
+  "turns": [
+   {
+    "say": "golden visa on 2.5m",
+    "expect": {
+     "goals": [
+      "visa"
+     ],
+     "blocks": [
+      "visa"
+     ],
+     "answer_has": [
+      "2,000,000"
+     ]
+    }
+   },
+   {
+    "say": "golden visa on 1.5m",
+    "expect": {
+     "goals": [
+      "visa"
+     ],
+     "answer_has": [
+      "below"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "yield needs rent",
+  "turns": [
+   {
+    "say": "rental yield on 1.2m",
+    "expect": {
+     "goals": [
+      "yield"
+     ],
+     "ask": "rent"
+    }
+   },
+   {
+    "say": "rent is 90000 a year",
+    "expect": {
+     "blocks": [
+      "yield"
+     ],
+     "answer_has": [
+      "7.5"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "ejari is a law question not a fee calc",
+  "turns": [
+   {
+    "say": "what is the fee for ejari?",
+    "expect": {
+     "goals": [
+      "legal"
+     ],
+     "blocks": [
+      "citations"
+     ],
+     "verified": true,
+     "answer_lacks": [
+      "DLD fee"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "ltv rules",
+  "turns": [
+   {
+    "say": "what is the maximum LTV for a second property?",
+    "expect": {
+     "verified": true,
+     "answer_has": [
+      "65"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "unknown area is said plainly",
+  "turns": [
+   {
+    "say": "find a flat in Sharjah",
+    "expect": {
+     "blocks": [
+      "notice"
+     ],
+     "answer_has": [
+      "Sharjah"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "relaxation is visible",
+  "turns": [
+   {
+    "say": "3 bedroom in Downtown under 500k",
+    "expect": {
+     "answer_has": [
+      "No listings match"
+     ],
+     "blocks": [
+      "properties"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "arabic search",
+  "turns": [
+   {
+    "say": "ابحث عن شقة غرفتين في دبي مارينا بحد أقصى 2 مليون",
+    "expect": {
+     "language": "ar",
+     "blocks": [
+      "properties"
+     ],
+     "answer_has": [
+      "Sky Tower"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "arabic fees",
+  "turns": [
+   {
+    "say": "كم الرسوم على 1.8 مليون",
+    "expect": {
+     "language": "ar",
+     "blocks": [
+      "fees"
+     ],
+     "answer_has": [
+      "72,430"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "reset clears memory",
+  "turns": [
+   {
+    "say": "I earn 45000 a month",
+    "expect": {
+     "blocks": [
+      "afford"
+     ]
+    }
+   },
+   {
+    "say": "start over",
+    "expect": {
+     "profile": {}
+    }
+   }
+  ]
+ },
+ {
+  "name": "out of scope and gibberish",
+  "turns": [
+   {
+    "say": "how's the weather today",
+    "expect": {
+     "goals": [],
+     "blocks": [],
+     "answer_has": [
+      "didn't catch"
+     ]
+    }
+   },
+   {
+    "say": "asdf qwerty",
+    "expect": {
+     "goals": [],
+     "blocks": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "greeting",
+  "turns": [
+   {
+    "say": "hi",
+    "expect": {
+     "goals": [],
+     "answer_has": [
+      "property buying agent"
+     ]
+    }
+   }
+  ]
+ }
+]

@@ -3,26 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080d">
+<script>
+  /* Intro gate: hides the page until the metal-assembly intro finishes.
+     Skipped for reduced-motion users and with ?nointro. The timeout is a failsafe so the page can never stay hidden. */
+  (function(){
+    var d=document.documentElement;
+    var skip=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]nointro\b/.test(location.search);
+    d.classList.add(skip?'intro-off':'intro-on');
+    if(!skip) setTimeout(function(){ d.classList.remove('intro-on'); }, 15000);
+  })();
+</script>
 <title>UAE Real Estate Buyer Assistant — property search, mortgage & Golden Visa, in one chat</title>
 <meta name="description" content="A multi-agent assistant for UAE property buyers: structured property search, mortgage LTV/DBR and Golden Visa eligibility calculators, and RERA/DLD regulatory Q&A — bilingual EN/AR, runs entirely in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* Metal theme — taken from the chrome human in assets/metal-human.mp4.
+     (Previous amber/teal palette: accent #d9a356 / #eab876, accent-2 #3e8e7e / #5aab99,
+      bg #12161f, bg-2 #0b0e14, surface #1a2130, surface-2 #212a3d.) */
   :root{
-    --bg:#12161f;
-    --bg-2:#0b0e14;
-    --surface:#1a2130;
-    --surface-2:#212a3d;
-    --border:rgba(238,241,245,0.10);
-    --border-strong:rgba(238,241,245,0.20);
-    --amber:#d9a356;
-    --amber-bright:#eab876;
-    --teal:#3e8e7e;
-    --teal-bright:#5aab99;
-    --text:#eef1f5;
-    --muted:#93a0b4;
-    --faint:#5d6b80;
+    --bg:#06080d;
+    --bg-2:#030408;
+    --surface:#0e131c;
+    --surface-2:#151c29;
+    --border:rgba(214,224,242,0.10);
+    --border-strong:rgba(214,224,242,0.22);
+    --accent:#c4cfe4;
+    --accent-bright:#eef3fb;
+    --accent-2:#6f8fd8;
+    --accent-2-bright:#9db4ee;
+    --chrome:linear-gradient(180deg,#f4f7fc 0%,#c4cfe4 48%,#8f9db8 100%);
+    --text:#eef2f8;
+    --muted:#9aa6ba;
+    --faint:#66738a;
     --radius:3px;
     --display:'Newsreader', serif;
     --body:'Inter', sans-serif;
@@ -31,19 +46,63 @@
   *{box-sizing:border-box;}
   body{
     margin:0; background:var(--bg); color:var(--text); font-family:var(--body);
-    background-image:
-      radial-gradient(ellipse 800px 400px at 90% -10%, rgba(217,163,86,0.08), transparent 60%),
-      radial-gradient(ellipse 700px 400px at 5% 10%, rgba(62,142,126,0.08), transparent 60%);
     line-height:1.6; -webkit-font-smoothing:antialiased;
   }
-  ::selection{background:var(--amber); color:var(--bg-2);}
+
+  /* ---- metal-human background stage (fixed, behind everything) ----
+     The video has a pure-black background, so it is blended with `screen`:
+     black becomes transparent and only the chrome shows over the theme colour. */
+  .stage{
+    position:fixed; inset:0; z-index:-1; overflow:hidden; isolation:isolate; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 55% at 72% 45%, rgba(111,143,216,0.10), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 8% 0%, rgba(196,207,228,0.05), transparent 70%),
+      var(--bg);
+  }
+  .stage::after{ /* keeps text readable on the left, lets the metal breathe on the right */
+    content:''; position:absolute; inset:0; z-index:2;
+    background:linear-gradient(90deg, rgba(6,8,13,0.80) 0%, rgba(6,8,13,0.45) 42%, rgba(6,8,13,0) 78%);
+  }
+  .stage::before{ /* darkens the figure as the page scrolls, so body text stays readable (--dim set in assets/intro.js) */
+    content:''; position:absolute; inset:0; z-index:2; background:rgba(6,8,13,var(--dim,0));
+  }
+  .bg-video{
+    position:absolute; z-index:1; left:0; top:0; width:100%; height:100%; object-fit:fill;
+    mix-blend-mode:screen; opacity:0; transition:opacity 1.1s ease;
+    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 80%,transparent 100%);
+            mask-image:linear-gradient(to bottom,#000 0,#000 80%,transparent 100%);
+  }
+  .bg-video.on{opacity:1;}
+  @media (max-aspect-ratio:1/1){ /* phones / portrait: the figure sits behind the headline, so dim it */
+    .stage::after{background:linear-gradient(180deg, rgba(6,8,13,0.30) 0%, rgba(6,8,13,0.62) 50%, rgba(6,8,13,0.80) 100%);}
+    .bg-video.on{opacity:0.62;}
+  }
+
+  /* ---- intro: tiny metal pieces fly in and assemble into the human ---- */
+  #introCanvas{position:fixed; inset:0; width:100%; height:100%; z-index:1000; pointer-events:none; transition:opacity 1.1s ease;}
+  #introCanvas.out{opacity:0;}
+  .intro-skip{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:1001;
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--muted); background:rgba(14,19,28,0.55); border:1px solid var(--border-strong);
+    padding:8px 16px; border-radius:100px; cursor:pointer; opacity:0; transition:opacity .5s ease, color .2s ease, border-color .2s ease;
+  }
+  .intro-skip.show{opacity:1;}
+  .intro-skip:hover{color:var(--accent-bright); border-color:var(--accent);}
+  .intro-skip.gone{display:none;}
+  html.intro-on, html.intro-on body{overflow:hidden;}
+  header, .skyline, .hero, .section, footer{transition:opacity .9s ease;}
+  html.intro-on header, html.intro-on .skyline, html.intro-on .hero, html.intro-on .section, html.intro-on footer{opacity:0; pointer-events:none;}
+  html:not(.intro-on) .hero{transition-delay:.15s;}
+  @media (prefers-reduced-motion: reduce){ .bg-video, header, .skyline, .hero, .section, footer{transition:none;} }
+  ::selection{background:var(--accent-2); color:var(--bg-2);}
   .wrap{max-width:980px; margin:0 auto; padding:0 24px;}
 
   /* ---- skyline signature strip ---- */
   .skyline{width:100%; height:64px; display:block; opacity:0.9;}
   .skyline rect, .skyline path{fill:var(--surface-2);}
 
-  header{border-bottom:1px solid var(--border); background:rgba(11,14,20,0.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:50;}
+  header{border-bottom:1px solid var(--border); background:rgba(3,4,8,0.62); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); position:sticky; top:0; z-index:50;}
   .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 0;}
   .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text);}
   .brand svg{width:22px; height:22px;}
@@ -51,13 +110,13 @@
   .brand-text .dim{font-style:normal; color:var(--muted); font-size:0.8em;}
   .nav-links{display:flex; gap:20px; align-items:center; font-size:0.85rem;}
   .nav-links a{color:var(--muted); text-decoration:none;}
-  .nav-links a:hover{color:var(--amber-bright);}
+  .nav-links a:hover{color:var(--accent-bright);}
 
   .hero{padding:56px 0 30px;}
-  .eyebrow{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--teal-bright); margin-bottom:18px; display:flex; align-items:center; gap:10px;}
-  .eyebrow::before{content:''; width:24px; height:1px; background:var(--teal-bright);}
+  .eyebrow{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent-2-bright); margin-bottom:18px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:''; width:24px; height:1px; background:var(--accent-2-bright);}
   h1{font-family:var(--display); font-weight:500; font-size:clamp(2.1rem,4.6vw,3.2rem); line-height:1.12; margin:0 0 18px; max-width:700px;}
-  h1 em{font-style:italic; color:var(--amber-bright); font-weight:400;}
+  h1 em{font-style:italic; font-weight:400; color:var(--accent-bright); background:var(--chrome); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
   .lede{color:var(--muted); max-width:580px; margin:0 0 34px; font-size:1.02rem;}
 
   /* ---- buyer profile strip: the signature element, fills in live as slots are extracted ---- */
@@ -67,33 +126,33 @@
     border:1px dashed var(--border-strong); color:var(--faint); transition:all .25s ease;
   }
   .slot-chip.filled{
-    border-style:solid; border-color:var(--amber); color:var(--amber-bright); background:rgba(217,163,86,0.08);
+    border-style:solid; border-color:var(--accent); color:var(--accent-bright); background:rgba(185,198,224,0.08);
     animation:stamp .3s ease;
   }
   @keyframes stamp{0%{transform:scale(0.85); opacity:0;} 60%{transform:scale(1.06);} 100%{transform:scale(1); opacity:1;}}
 
   /* ---- chat shell ---- */
-  .chat-shell{background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius); overflow:hidden;}
-  .chat-shell::before{content:''; display:block; height:2px; background:linear-gradient(90deg, var(--amber), var(--teal));}
+  .chat-shell{background:rgba(14,19,28,0.78); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--border-strong); border-radius:var(--radius); overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,0.45);}
+  .chat-shell::before{content:''; display:block; height:2px; background:linear-gradient(90deg, var(--accent), var(--accent-2));}
   .chat-log{max-height:520px; overflow-y:auto; padding:22px 22px 8px; display:flex; flex-direction:column; gap:16px;}
-  .msg{max-width:82%; padding:12px 16px; border-radius:var(--radius); font-size:0.94rem; white-space:pre-wrap;}
-  .msg.bot{background:var(--surface-2); align-self:flex-start; border-left:2px solid var(--teal);}
-  .msg.bot[dir="rtl"]{border-left:none; border-right:2px solid var(--teal); text-align:right;}
-  .msg.user{background:rgba(217,163,86,0.12); align-self:flex-end; border-right:2px solid var(--amber); color:var(--text);}
-  .msg.user[dir="rtl"]{border-right:none; border-left:2px solid var(--amber); text-align:right;}
+  .msg{max-width:82%; padding:12px 16px; border-radius:var(--radius); font-size:0.94rem; white-space:normal;}
+  .msg.bot{background:var(--surface-2); align-self:flex-start; border-left:2px solid var(--accent-2);}
+  .msg.bot[dir="rtl"]{border-left:none; border-right:2px solid var(--accent-2); text-align:right;}
+  .msg.user{background:rgba(185,198,224,0.12); align-self:flex-end; border-right:2px solid var(--accent); color:var(--text);}
+  .msg.user[dir="rtl"]{border-right:none; border-left:2px solid var(--accent); text-align:right;}
   .msg-trace{font-family:var(--mono); font-size:0.68rem; color:var(--faint); margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;}
-  .msg-trace span{color:var(--teal-bright);}
+  .msg-trace span{color:var(--accent-2-bright);}
 
   .prop-cards{display:grid; gap:8px; margin-top:10px;}
   .prop-card{background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
   .prop-card .pc-main{font-size:0.88rem;}
   .prop-card .pc-title{color:var(--text); font-weight:600;}
   .prop-card .pc-meta{color:var(--muted); font-family:var(--mono); font-size:0.76rem; margin-top:3px;}
-  .prop-card .pc-price{font-family:var(--mono); color:var(--amber-bright); font-size:0.92rem; white-space:nowrap;}
-  .prop-card .pc-yield{font-family:var(--mono); color:var(--teal-bright); font-size:0.72rem;}
+  .prop-card .pc-price{font-family:var(--mono); color:var(--accent-bright); font-size:0.92rem; white-space:nowrap;}
+  .prop-card .pc-yield{font-family:var(--mono); color:var(--accent-2-bright); font-size:0.72rem;}
 
-  .calc-card{background:rgba(62,142,126,0.08); border:1px solid rgba(62,142,126,0.3); border-radius:var(--radius); padding:14px 16px; margin-top:10px; font-family:var(--mono); font-size:0.8rem;}
-  .calc-card .ck{color:var(--teal-bright); font-family:var(--body); font-weight:600; font-size:0.84rem; margin-bottom:6px;}
+  .calc-card{background:rgba(111,143,216,0.08); border:1px solid rgba(111,143,216,0.3); border-radius:var(--radius); padding:14px 16px; margin-top:10px; font-family:var(--mono); font-size:0.8rem;}
+  .calc-card .ck{color:var(--accent-2-bright); font-family:var(--body); font-weight:600; font-size:0.84rem; margin-bottom:6px;}
   .calc-row{display:flex; justify-content:space-between; gap:12px; padding:3px 0; border-bottom:1px dotted var(--border);}
   .calc-row:last-child{border-bottom:none;}
   .calc-row .cv{color:var(--text);}
@@ -106,53 +165,92 @@
   .citation[dir="rtl"] .ctext{text-align:right;}
 
   .lead-banner{
-    background:linear-gradient(90deg, rgba(217,163,86,0.15), rgba(217,163,86,0.04));
-    border:1px solid var(--amber); border-radius:var(--radius); padding:12px 16px; margin-top:10px;
+    background:linear-gradient(90deg, rgba(185,198,224,0.15), rgba(185,198,224,0.04));
+    border:1px solid var(--accent); border-radius:var(--radius); padding:12px 16px; margin-top:10px;
     font-size:0.85rem; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
   }
-  .lead-banner button{background:var(--amber); color:var(--bg-2); border:none; padding:7px 14px; border-radius:100px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:var(--body);}
+  .lead-banner button{background:var(--chrome); color:var(--bg-2); border:none; padding:7px 14px; border-radius:100px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:var(--body);}
 
-  .chat-input-row{display:flex; gap:10px; padding:16px 22px; border-top:1px solid var(--border); background:var(--bg-2);}
+  .chat-input-row{display:flex; gap:10px; padding:16px 22px; border-top:1px solid var(--border); background:rgba(3,4,8,0.55);}
   #chatInput{flex:1; background:var(--surface); border:1px solid var(--border-strong); color:var(--text); padding:12px 14px; border-radius:var(--radius); font-family:var(--body); font-size:0.94rem;}
   #chatInput[dir="rtl"]{text-align:right;}
-  #chatInput:focus{outline:none; border-color:var(--amber);}
-  #sendBtn{background:var(--amber); color:var(--bg-2); border:none; padding:0 22px; border-radius:var(--radius); font-weight:600; cursor:pointer; font-family:var(--body);}
+  #chatInput:focus{outline:none; border-color:var(--accent);}
+  #sendBtn{background:var(--chrome); color:var(--bg-2); border:none; padding:0 22px; border-radius:var(--radius); font-weight:600; cursor:pointer; font-family:var(--body);}
   .quick-chips{display:flex; flex-wrap:wrap; gap:8px; padding:0 22px 16px;}
   .quick-chip{font-size:0.78rem; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:6px 12px; border-radius:100px; cursor:pointer;}
-  .quick-chip:hover{border-color:var(--amber); color:var(--amber-bright);}
+  .quick-chip:hover{border-color:var(--accent); color:var(--accent-bright);}
   .lang-toggle{display:flex; border:1px solid var(--border-strong); border-radius:var(--radius); overflow:hidden;}
   .lang-toggle button{background:transparent; border:none; color:var(--muted); font-family:var(--mono); font-size:0.72rem; padding:5px 10px; cursor:pointer;}
-  .lang-toggle button.active{background:var(--amber); color:var(--bg-2);}
+  .lang-toggle button.active{background:var(--chrome); color:var(--bg-2);}
   .chat-head{display:flex; justify-content:space-between; align-items:center; padding:14px 22px 0;}
   .chat-title{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--faint);}
 
   .section{padding:64px 0;}
-  .section-eyebrow{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--teal-bright); margin-bottom:10px;}
+  .section-eyebrow{font-family:var(--mono); font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent-2-bright); margin-bottom:10px;}
   h2{font-family:var(--display); font-weight:500; font-size:1.75rem; margin:0;}
   .agent-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); margin-top:26px;}
-  .agent-card{background:var(--bg); padding:20px;}
-  .agent-name{font-family:var(--display); font-style:italic; font-size:1.05rem; color:var(--amber-bright); margin-bottom:6px;}
+  .agent-card{background:rgba(6,8,13,0.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding:20px;}
+  .agent-name{font-family:var(--display); font-style:italic; font-size:1.05rem; color:var(--accent-bright); margin-bottom:6px;}
   .agent-desc{font-size:0.83rem; color:var(--muted);}
   .stack-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px;}
   .stack-tag{font-family:var(--mono); font-size:0.72rem; color:var(--muted); border:1px solid var(--border); padding:5px 11px; border-radius:100px;}
 
   footer{border-top:1px solid var(--border); padding:30px 0; font-size:0.82rem; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;}
   footer a{color:var(--muted); text-decoration:none;}
-  footer a:hover{color:var(--amber-bright);}
+  footer a:hover{color:var(--accent-bright);}
 
   @media (max-width:640px){
     .chat-input-row{flex-direction:column;}
     #sendBtn{padding:12px;}
     .msg{max-width:92%;}
   }
+
+  /* ---- agent UI ---- */
+  .msg .answer{white-space:normal;}
+  .slot-chip.reset{cursor:pointer; color:var(--muted); border-style:dashed;}
+  .slot-chip.reset:hover{color:var(--accent-bright); border-color:var(--accent);}
+  .quick-chip.example{border-style:dashed; color:var(--accent-2-bright);}
+  .chip-label{font-family:var(--mono); font-size:0.7rem; color:var(--faint); align-self:center; text-transform:uppercase; letter-spacing:0.08em;}
+  .pc-actions{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+  .pc-actions button{background:transparent; border:1px solid var(--border-strong); color:var(--muted); border-radius:100px; padding:3px 11px; font-size:0.72rem; cursor:pointer; font-family:var(--body);}
+  .pc-actions button:hover{border-color:var(--accent); color:var(--accent-bright);}
+  .pid{font-family:var(--mono); font-size:0.68rem; color:var(--faint); margin-left:6px;}
+  .mini-table{width:100%; border-collapse:collapse; font-size:0.78rem;}
+  .mini-table th{font-weight:600; color:var(--accent-2-bright); text-align:left; padding:4px 8px 6px 0; font-family:var(--body);}
+  .mini-table td{padding:4px 8px 4px 0; border-top:1px dotted var(--border); color:var(--text);}
+  .mini-table td:first-child{color:var(--muted);}
+  .mini-table td.best{color:var(--accent-bright); font-weight:600;}
+  .mini-table td.best::after{content:" ★"; color:var(--accent-2-bright); font-size:0.7em;}
+  .mini-table small.neg{color:#d98a8a;} .mini-table small.pos{color:#8ad9a6;}
+  .tscroll{overflow-x:auto;}
+  .citation .rel{color:var(--accent-2-bright); font-family:var(--mono); font-size:0.7rem;}
+  .citation .csrc{margin-top:6px; color:var(--faint); font-family:var(--mono); font-size:0.7rem;}
+  .agent-panel{margin-top:10px; border:1px solid var(--border); border-radius:var(--radius); background:rgba(3,4,8,0.5);}
+  .agent-panel summary{cursor:pointer; padding:8px 12px; font-family:var(--mono); font-size:0.72rem; color:var(--accent-2-bright); list-style:none;}
+  .agent-panel summary::-webkit-details-marker{display:none;}
+  .ap-body{padding:2px 14px 12px; font-size:0.78rem; color:var(--muted);}
+  .ap-h{font-family:var(--mono); font-size:0.66rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--faint); margin:10px 0 4px;}
+  .ap-body ol,.ap-body ul{margin:0; padding-left:18px;}
+  .ap-body li b{color:var(--text); font-weight:500;}
+  .ap-body li span{color:var(--muted);}
+  .ap-body li.bad b,.ap-body li.failed b{color:#d98a8a;} .ap-body li.ok b{color:var(--accent-bright);}
+  .ap-trace{font-family:var(--mono); font-size:0.7rem; list-style:none; padding-left:0 !important;}
 </style>
 </head>
 <body>
 
+<div class="stage" id="stage" aria-hidden="true">
+  <video class="bg-video" id="bgVideo" muted loop playsinline preload="auto" tabindex="-1" disablepictureinpicture poster="assets/metal-human-poster.jpg">
+    <source src="assets/metal-human.mp4" type="video/mp4">
+  </video>
+</div>
+<canvas id="introCanvas" aria-hidden="true"></canvas>
+<button class="intro-skip" id="introSkip" type="button" aria-label="Skip intro animation">Skip</button>
+
 <header>
   <div class="wrap nav">
     <a href="#" class="brand">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M3 21V9l9-6 9 6v12" stroke="#d9a356" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 21v-7h6v7" stroke="#3e8e7e" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 21V9l9-6 9 6v12" stroke="#c9d3e6" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 21v-7h6v7" stroke="#6f8fd8" stroke-width="1.5" stroke-linejoin="round"/></svg>
       <span class="brand-text">Dubai Buyer Assistant <span class="dim">/ multi-agent</span></span>
     </a>
     <nav class="nav-links">
@@ -173,13 +271,13 @@
   <div class="wrap">
     <div class="eyebrow">RERA · DLD · Central Bank mortgage rules · EN / AR</div>
     <h1>Search property. Check the mortgage.<br>Ask what the <em>law</em> says. One chat.</h1>
-    <p class="lede">A multi-agent assistant for UAE property buyers — structured listing search, deterministic mortgage/Golden-Visa calculators, and RERA/DLD regulatory Q&A, grounded in cited sources. Runs entirely in your browser.</p>
+    <p class="lede">An agent for UAE property buyers: it plans the steps, searches listings, solves what you can afford, checks mortgage, fees and Golden Visa, compares options, remembers your shortlist and checks its own numbers. No API key, runs in your browser.</p>
 
     <div class="profile-strip" id="profileStrip"></div>
 
     <div class="chat-shell">
       <div class="chat-head">
-        <div class="chat-title">Buyer conversation — runs client-side</div>
+        <div class="chat-title">Buyer agent — runs in your browser, no API key</div>
         <div class="lang-toggle">
           <button id="langEn" class="active" onclick="setLang('en')">EN</button>
           <button id="langAr" onclick="setLang('ar')">AR</button>
@@ -188,7 +286,7 @@
       <div class="chat-log" id="chatLog"></div>
       <div class="quick-chips" id="quickChips"></div>
       <div class="chat-input-row">
-        <input id="chatInput" type="text" placeholder="Find me a 2BR in JVC under 1.5 million">
+        <input id="chatInput" type="text" placeholder="Ask in plain words — e.g. 2-bed in Dubai Marina under 2m">
         <button id="sendBtn" onclick="sendMessage()">Send</button>
       </div>
     </div>
@@ -197,15 +295,15 @@
 
 <section class="section" id="architecture">
   <div class="wrap">
-    <div class="section-eyebrow">How it's structured</div>
-    <h2>Six agents — one new capability beyond a standard RAG bot</h2>
+    <div class="section-eyebrow">How it works</div>
+    <h2>A real agent loop — understand, plan, act, verify, answer</h2>
     <div class="agent-grid">
-      <div class="agent-card"><div class="agent-name">Router</div><div class="agent-desc">Detects language, classifies intent, and extracts slots (budget, area, bedrooms) directly from free text across turns.</div></div>
-      <div class="agent-card"><div class="agent-name">Property Search</div><div class="agent-desc">Structured filtering over a listings dataset — not semantic search. A budget ceiling is a hard constraint, not a similarity score.</div></div>
-      <div class="agent-card"><div class="agent-name">Retrieval</div><div class="agent-desc">Hybrid BM25 + similarity search over RERA/DLD/Central Bank regulatory text, bilingual EN/AR.</div></div>
-      <div class="agent-card"><div class="agent-name">Calculation</div><div class="agent-desc">Mortgage LTV/DBR, Golden Visa equity threshold, DLD transaction costs, rental yield — all rule-based, never LLM-estimated.</div></div>
-      <div class="agent-card"><div class="agent-name">Synthesis</div><div class="agent-desc">Builds a grounded answer from retrieved law, search results, and calculations — never asked to compute a number itself.</div></div>
-      <div class="agent-card"><div class="agent-name">Compliance</div><div class="agent-desc">Disclaimer + citation guard, plus a transparent lead-qualification signal when a buyer shows real intent.</div></div>
+      <div class="agent-card"><div class="agent-name">Understand</div><div class="agent-desc">Reads one message as a set of goals (search, afford, fees, visa, compare…) and labels every amount by the words around it — income, debt, cash, price — never by its size.</div></div>
+      <div class="agent-card"><div class="agent-name">Plan</div><div class="agent-desc">Turns the goals into ordered tool steps. If something is missing it asks for exactly that one thing and picks up where it left off — it never invents your income or a price.</div></div>
+      <div class="agent-card"><div class="agent-name">Act</div><div class="agent-desc">Runs tools and chains them: your income sets a price ceiling for the search; a failed search widens filters in the open, one visible step at a time.</div></div>
+      <div class="agent-card"><div class="agent-name">Verify</div><div class="agent-desc">Before answering, re-checks its own draft: every figure must trace to a tool output, verdicts are re-derived, results must satisfy the filters shown, law answers must cite a source.</div></div>
+      <div class="agent-card"><div class="agent-name">Remember</div><div class="agent-desc">Keeps your profile, shortlist and last calculation for the session, so "what if the rate is 5.5%?" or "compare the first two" just work.</div></div>
+      <div class="agent-card"><div class="agent-name">Hand off</div><div class="agent-desc">Packages your profile, shortlist and contact into a broker packet and records a qualified lead — only after you give contact details.</div></div>
     </div>
   </div>
 </section>
@@ -213,15 +311,15 @@
 <section class="section" style="padding-top:0;">
   <div class="wrap">
     <div class="section-eyebrow">Under the hood</div>
-    <h2>Same discipline as the tax copilot, one new pattern</h2>
-    <p class="lede" style="max-width:640px;">This reuses the hybrid-retrieval and deterministic-calculation architecture from the UAE Corporate Tax Copilot, extended with structured property search and multi-turn slot-filling — proof the pattern generalizes to a new domain rather than being a one-off.</p>
+    <h2>Rules, not guesses</h2>
+    <p class="lede" style="max-width:640px;">All money maths is deterministic code, and law answers come from a cited knowledge base. The rules in the demo corpus (LTV caps, DLD fees, Golden Visa threshold) are a point-in-time snapshot — confirm them with the bank, DLD or ICP before you act.</p>
     <div class="stack-row">
       <span class="stack-tag">Hybrid BM25 + similarity search</span>
-      <span class="stack-tag">Structured property filtering</span>
+      <span class="stack-tag">Affordability solver</span>
       <span class="stack-tag">Mortgage LTV/DBR calculator</span>
       <span class="stack-tag">Golden Visa eligibility</span>
-      <span class="stack-tag">Multi-turn slot filling</span>
-      <span class="stack-tag">Lead qualification signal</span>
+      <span class="stack-tag">Planner + self-check</span>
+      <span class="stack-tag">Session memory</span>
       <span class="stack-tag">Bilingual EN/AR</span>
       <span class="stack-tag">FastAPI backend (see /app)</span>
     </div>
@@ -233,239 +331,169 @@
   <a href="https://github.com/" target="_blank" rel="noopener">Source</a>
 </footer>
 
+<script src="assets/human-points.js"></script>
+<script src="assets/intro.js"></script>
+<script src="assets/agent.js"></script>
 <script>
   // ====================================================================
-  // Fully client-side: hybrid BM25 + char-bigram similarity for legal
-  // retrieval, structured filtering for property search, rule-based
-  // calculators for mortgage/Golden Visa/transaction costs/yield, and
-  // template-grounded synthesis — all running in the browser, no backend.
-  // Multi-turn slot filling persists in `SLOTS` across the conversation.
-  // See the /app FastAPI backend in this repo for the real-LLM version.
+  // The chat runs the keyless agent in assets/agent.js (same rules as the
+  // Python backend in /app): understand -> plan -> act (tools) -> verify
+  // -> respond, with session memory. No API key, no server, no LLM.
   // ====================================================================
+  let agent = null, session = null, currentLang = 'en', busy = false;
 
-  const BM25_WEIGHT = 0.4, DENSE_WEIGHT = 0.6;
-  const LTV_FIRST_UNDER_5M = 0.80, LTV_FIRST_OVER_5M = 0.70, LTV_SECOND_PLUS = 0.65, LTV_OFFPLAN = 0.50, DBR_MAX = 0.50;
-  const GOLDEN_VISA_THRESHOLD = 2_000_000;
-  const DLD_FEE_RATE = 0.04;
-
-  const KNOWN_AREAS = ["Dubai Marina","Jumeirah Village Circle","JVC","Downtown Dubai","Dubai Hills Estate","Business Bay","Arabian Ranches","Palm Jumeirah","Dubai Creek Harbour","Emirates Hills"];
-
-  let CHUNKS = [], LISTINGS = [], DOC_FREQ = null, AVG_DOC_LEN = 0;
-  let currentLang = 'en';
-  let turnCount = 0;
-  const SLOTS = { budget: null, area: null, bedrooms: null, propertyType: null, status: null,
-    propertyPrice: null, monthlyIncome: null, checkGoldenVisa: false };
-
-  // ---- normalization / tokenization ----
-  function normalizeArabic(t){ return t.replace(/[\u0617-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); }
-  function tokenize(t){ return (normalizeArabic(t.toLowerCase()).match(/[\w\u0600-\u06FF]+/gu) || []); }
-  function charBigrams(t){
-    const s = normalizeArabic(t.toLowerCase()).replace(/\s+/g,' ');
-    const m = {};
-    for (let i=0;i<s.length-1;i++){ const bg=s.slice(i,i+2); m[bg]=(m[bg]||0)+1; }
-    return m;
-  }
-  function cosineSim(a,b){
-    let dot=0,na=0,nb=0;
-    for (const k in a){ na+=a[k]*a[k]; if(b[k]) dot+=a[k]*b[k]; }
-    for (const k in b){ nb+=b[k]*b[k]; }
-    return (na===0||nb===0) ? 0 : dot/(Math.sqrt(na)*Math.sqrt(nb));
-  }
-  function minMax(m){
-    const vals = Object.values(m);
-    if (!vals.length) return {};
-    const lo=Math.min(...vals), hi=Math.max(...vals);
-    const out={};
-    for (const k in m) out[k] = (hi-lo<1e-9) ? 0 : (m[k]-lo)/(hi-lo);
-    return out;
-  }
-
-  async function loadData(){
-    const [corpusRes, listingsRes] = await Promise.all([fetch('corpus.json'), fetch('listings.json')]);
-    const raw = await corpusRes.json();
-    LISTINGS = await listingsRes.json();
-    CHUNKS = [];
-    raw.forEach(e => {
-      CHUNKS.push({id:e.id+'__en', docId:e.id, title:e.title_en, source:e.source, text:e.text_en, language:'en', tags:e.tags||[]});
-      CHUNKS.push({id:e.id+'__ar', docId:e.id, title:e.title_ar, source:e.source, text:e.text_ar, language:'ar', tags:e.tags||[]});
-    });
-    CHUNKS.forEach(c => { c.tokens = tokenize(c.text+' '+c.title); c.bigrams = charBigrams(c.text); });
-    DOC_FREQ = {};
-    CHUNKS.forEach(c => new Set(c.tokens).forEach(t => DOC_FREQ[t]=(DOC_FREQ[t]||0)+1));
-    AVG_DOC_LEN = CHUNKS.reduce((s,c)=>s+c.tokens.length,0)/CHUNKS.length;
-  }
-
-  function bm25Score(qTokens, chunk){
-    const k1=1.5, b=0.75, N=CHUNKS.length;
-    const freq={};
-    chunk.tokens.forEach(t => freq[t]=(freq[t]||0)+1);
-    let score=0;
-    qTokens.forEach(qt => {
-      const f = freq[qt]||0; if (!f) return;
-      const df = DOC_FREQ[qt]||0;
-      const idf = Math.log(1 + (N-df+0.5)/(df+0.5));
-      const denom = f + k1*(1-b+b*(chunk.tokens.length/AVG_DOC_LEN));
-      score += idf * (f*(k1+1))/denom;
-    });
-    return score;
-  }
-
-  function hybridSearch(query, topK=5, languageFilter=null){
-    const qTokens = tokenize(query), qBigrams = charBigrams(query);
-    const bm25Raw={}, denseRaw={};
-    CHUNKS.forEach(c => { bm25Raw[c.id]=bm25Score(qTokens,c); denseRaw[c.id]=cosineSim(qBigrams,c.bigrams); });
-    const bm25N=minMax(bm25Raw), denseN=minMax(denseRaw);
-    let results = CHUNKS.filter(c => !languageFilter || c.language===languageFilter).map(c => ({
-      ...c,
-      bm25Score:+bm25Raw[c.id].toFixed(4), denseScore:+denseRaw[c.id].toFixed(4),
-      hybridScore:+(BM25_WEIGHT*bm25N[c.id]+DENSE_WEIGHT*denseN[c.id]).toFixed(4)
-    })).sort((a,b)=>b.hybridScore-a.hybridScore);
-    if (!results.length && languageFilter) return hybridSearch(query, topK, null);
-    return results.slice(0, topK);
-  }
-
-  // ---- router ----
-  function detectLanguage(t){ const ar=(t.match(/[\u0600-\u06FF]/g)||[]).length; return ar>Math.max(2,t.length*0.15)?'ar':'en'; }
-  function classifyIntent(t){
-    const l=t.toLowerCase();
-    if (/mortgage|loan|ltv|down payment|afford|قرض|رهن/.test(l)) return 'mortgage_calculation';
-    if (/golden visa|residency|visa|تأشيرة|إقامة/.test(l)) return 'golden_visa';
-    if (/find me|show me|looking for|property in|apartment in|villa in|أبحث عن|أريد شقة/.test(l)) return 'property_search';
-    if (/law|rera|ejari|dispute|fee|escrow|قانون|إيجاري|رسوم/.test(l)) return 'legal_question';
-    return 'general';
-  }
-  function extractBudget(t){
-    const l=t.toLowerCase().replace(/,/g,'');
-    let m=l.match(/(\d+(?:\.\d+)?)\s*(million|m)\b/); if(m) return parseFloat(m[1])*1_000_000;
-    m=l.match(/(\d+(?:\.\d+)?)\s*k\b/); if(m) return parseFloat(m[1])*1_000;
-    m=l.match(/aed\s*(\d{5,})/); if(m) return parseFloat(m[1]);
-    m=l.match(/\b(\d{5,})\b/); if(m) return parseFloat(m[1]);
-    return null;
-  }
-  function extractBedrooms(t){
-    const l=t.toLowerCase();
-    if (/studio/.test(l)) return 0;
-    const m=l.match(/(\d+)\s*(?:bed|bedroom|br)\b/); if(m) return parseInt(m[1]);
-    return null;
-  }
-  function extractArea(t){
-    const l=t.toLowerCase();
-    for (const a of KNOWN_AREAS){ if (l.includes(a.toLowerCase())) return a==='JVC' ? 'Jumeirah Village Circle' : a; }
-    return null;
-  }
-  function extractIncome(t){
-    const l=t.toLowerCase().replace(/,/g,'');
-    const m = l.match(/(?:income|salary|earn)[^\d]*(\d{4,})/);
-    return m ? parseFloat(m[1]) : null;
-  }
-
-  // ---- property search agent ----
-  function searchProperties({maxBudget,minBedrooms,area,propertyType,status,topK=5}){
-    let r = LISTINGS;
-    if (maxBudget!=null) r = r.filter(x=>x.price_aed<=maxBudget);
-    if (minBedrooms!=null) r = r.filter(x=>x.bedrooms>=minBedrooms);
-    if (area) r = r.filter(x=>x.area.toLowerCase().includes(area.toLowerCase()));
-    if (propertyType) r = r.filter(x=>x.type.toLowerCase()===propertyType.toLowerCase());
-    if (status) r = r.filter(x=>x.status===status);
-    return r.sort((a,b)=>b.yield_est_pct-a.yield_est_pct).slice(0,topK);
-  }
-
-  // ---- calculation agent ----
-  function computeMortgage(price, monthlyIncome, existingDebt=0, isFirst=true, isOffPlan=false){
-    let maxLtv, note;
-    if (isOffPlan){ maxLtv=LTV_OFFPLAN; note="Off-plan purchases are typically capped at 50% LTV."; }
-    else if (!isFirst){ maxLtv=LTV_SECOND_PLUS; note="Second-or-subsequent property caps LTV at 65% for expatriates."; }
-    else if (price<=5_000_000){ maxLtv=LTV_FIRST_UNDER_5M; note="First property ≤ AED 5,000,000: expat LTV cap is 80%."; }
-    else { maxLtv=LTV_FIRST_OVER_5M; note="First property > AED 5,000,000: expat LTV cap is 70%."; }
-    const maxLoan = price*maxLtv;
-    const minDown = price-maxLoan;
-    const rate=0.045/12, n=25*12;
-    const instalment = maxLoan * (rate*Math.pow(1+rate,n))/(Math.pow(1+rate,n)-1);
-    const dbrCapacity = Math.max((monthlyIncome||0)*DBR_MAX - existingDebt, 0);
-    return {
-      property_price_aed: price, max_ltv_pct: +(maxLtv*100).toFixed(1), max_loan_aed: Math.round(maxLoan),
-      min_down_payment_aed: Math.round(minDown), ltv_note: note,
-      indicative_monthly_instalment_aed: Math.round(instalment),
-      dbr_monthly_capacity_aed: Math.round(dbrCapacity),
-      dbr_likely_binding_constraint: instalment > dbrCapacity,
-    };
-  }
-  function computeGoldenVisa(propertyValue, outstandingMortgage=0){
-    const equity = propertyValue - outstandingMortgage;
-    const eligible = equity >= GOLDEN_VISA_THRESHOLD;
-    const shortfall = Math.max(GOLDEN_VISA_THRESHOLD - equity, 0);
-    return { property_value_aed:propertyValue, paid_equity_aed:equity, threshold_aed:GOLDEN_VISA_THRESHOLD, eligible, shortfall_aed:shortfall };
-  }
-  function computeTransactionCosts(price, mortgageAmount=0){
-    const dld = price*DLD_FEE_RATE, admin=430, mreg=mortgageAmount*0.0025;
-    return { dld_transfer_fee_aed:Math.round(dld), dld_admin_fee_aed:admin, mortgage_registration_fee_aed:Math.round(mreg), estimated_total_aed:Math.round(dld+admin+mreg) };
-  }
-
-  // ---- compliance ----
-  const DISCLAIMER_EN = "This is generated from a knowledge base of UAE real estate regulations and is informational only — not a substitute for a RERA-licensed broker or mortgage advisor.";
-  const DISCLAIMER_AR = "تم إنشاء هذا الرد لأغراض إعلامية فقط استناداً إلى قاعدة معرفة بأنظمة العقارات، وهو لا يغني عن استشارة وسيط عقاري مرخص.";
-
-  function assessLead(){
-    if (SLOTS.budget && SLOTS.area && turnCount>=2) {
-      return { qualified:true, reason:`Buyer has a concrete budget (AED ${SLOTS.budget.toLocaleString()}) and area preference (${SLOTS.area}) across ${turnCount} turns.` };
+  const L = {
+    en: {
+      income:'Monthly income', maxLoan:'Max loan (50% DBR)', priceFull:'Price at full loan', cashNeeded:'Cash needed there',
+      maxPrice:'Max price with your cash', limited:'Limited by', income_:'income', cash_:'cash', upfrontAt:'Upfront cost at that price',
+      price:'Price', ltv:'LTV', loan:'Loan', down:'Min down payment', inst:'Monthly instalment', dbr:'DBR used', upfront:'Upfront cash (with fees)',
+      incomeOk:'Income supports full loan', yes:'yes', no:'no', cashCheck:'Your cash', covers:'covers it', short:'short by',
+      dld:'DLD transfer fee (4%)', admin:'Admin fee', reg:'Mortgage registration', total:'Total',
+      threshold:'Golden Visa threshold', equity:'Paid-up equity', eligible:'Eligible', finEq:'Equity if financed', finOk:'Eligible if financed',
+      gross:'Gross yield', net:'Net yield (after service charge)', rent:'Annual rent',
+      listings:'Listings', ppsf:'Avg AED / sqft', yld:'Avg est. yield', range:'Price range',
+      cmp_price:'Price', cmp_size:'Size (sqft)', cmp_ppsf:'AED / sqft', cmp_vs:'vs area avg', cmp_yield:'Net yield', cmp_cash:'Min cash', cmp_inc:'Income OK',
+      save:'Save', fees:'Fees', visa:'Golden Visa', copy:'Copy summary', dl:'Download JSON', copied:'Copied',
+      shortlist:'Shortlist', saved:'saved', empty:'empty', how:'How I got this', steps:'step(s)', checks:'checks', understood:'Understood goals', plan:'Plan', verify:'Self-check', replay:'Trace',
+      noGoals:'none (small talk / unclear)', memory:'Memory', reset:'Reset memory', budget:'budget', area:'area', beds:'bedrooms', inc:'income', cash:'cash', prc:'price',
+      leadNote:'Lead recorded in this browser session only (demo). The FastAPI backend writes it to leads/leads.jsonl or your webhook.',
+      what:'Change', old:'Before', new_:'After', yourAnswer:'Your answer',
+      ph:'Ask in plain words — e.g. 2-bed in Dubai Marina under 2m',
+      loadErr:'Could not load data files', startServer:'Open this page through a local server (python -m http.server), not by double-clicking the file.',
+      mortgageTitle:'Mortgage check', affordTitle:'What you can afford', feesTitle:'Buying costs', visaTitle:'Golden Visa test', yieldTitle:'Rental yield', whatifTitle:'What changes',
+      areaTitle:'Area snapshot', cmpTitle:'Side by side', handTitle:'Broker hand-off packet', best:'best'
+    },
+    ar: {
+      income:'الدخل الشهري', maxLoan:'أقصى قرض (نسبة عبء 50%)', priceFull:'السعر بقرض كامل', cashNeeded:'النقدية المطلوبة',
+      maxPrice:'أقصى سعر بمدخراتك', limited:'محدود بـ', income_:'الدخل', cash_:'المدخرات', upfrontAt:'التكلفة المقدمة عند هذا السعر',
+      price:'السعر', ltv:'نسبة التمويل', loan:'القرض', down:'الحد الأدنى للدفعة الأولى', inst:'القسط الشهري', dbr:'نسبة العبء', upfront:'النقدية المقدمة (مع الرسوم)',
+      incomeOk:'الدخل يدعم القرض الكامل', yes:'نعم', no:'لا', cashCheck:'مدخراتك', covers:'تكفي', short:'ينقصك',
+      dld:'رسوم دائرة الأراضي (4%)', admin:'رسوم إدارية', reg:'تسجيل الرهن', total:'الإجمالي',
+      threshold:'حد الإقامة الذهبية', equity:'حقوق الملكية المدفوعة', eligible:'مؤهل', finEq:'الملكية عند التمويل', finOk:'مؤهل عند التمويل',
+      gross:'العائد الإجمالي', net:'العائد الصافي (بعد رسوم الخدمة)', rent:'الإيجار السنوي',
+      listings:'العقارات', ppsf:'متوسط درهم/قدم', yld:'متوسط العائد', range:'نطاق الأسعار',
+      cmp_price:'السعر', cmp_size:'المساحة (قدم)', cmp_ppsf:'درهم/قدم', cmp_vs:'مقابل متوسط المنطقة', cmp_yield:'العائد الصافي', cmp_cash:'أقل نقدية', cmp_inc:'الدخل كافٍ',
+      save:'احفظ', fees:'الرسوم', visa:'الإقامة الذهبية', copy:'انسخ الملخص', dl:'نزّل JSON', copied:'تم النسخ',
+      shortlist:'القائمة', saved:'محفوظ', empty:'فارغة', how:'كيف وصلت لهذا', steps:'خطوات', checks:'فحوصات', understood:'الأهداف المفهومة', plan:'الخطة', verify:'الفحص الذاتي', replay:'السجل',
+      noGoals:'لا شيء (حديث عام / غير واضح)', memory:'الذاكرة', reset:'امسح الذاكرة', budget:'الميزانية', area:'المنطقة', beds:'الغرف', inc:'الدخل', cash:'المدخرات', prc:'السعر',
+      leadNote:'تم تسجيل الطلب في جلسة المتصفح فقط (عرض تجريبي). النسخة الخلفية تكتبه في leads/leads.jsonl أو في webhook.',
+      what:'التغيير', old:'قبل', new_:'بعد', yourAnswer:'إجابتك',
+      ph:'اكتب بكلماتك — مثلاً: غرفتين في دبي مارينا بحد أقصى 2 مليون',
+      loadErr:'تعذر تحميل ملفات البيانات', startServer:'افتح الصفحة عبر خادم محلي (python -m http.server) وليس بالنقر المزدوج على الملف.',
+      mortgageTitle:'فحص التمويل', affordTitle:'ما تستطيع شراءه', feesTitle:'تكاليف الشراء', visaTitle:'اختبار الإقامة الذهبية', yieldTitle:'العائد الإيجاري', whatifTitle:'ما الذي يتغير',
+      areaTitle:'نظرة على المنطقة', cmpTitle:'جنباً إلى جنب', handTitle:'ملف تسليم للوسيط', best:'الأفضل'
     }
-    return null;
-  }
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const N = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const AEDs = n => 'AED ' + N(n);
+  const row = (k, v) => `<div class="calc-row"><span>${k}</span><span class="cv">${v}</span></div>`;
+  const card = (title, rows) => `<div class="calc-card"><div class="ck">${title}</div>${rows.join('')}</div>`;
 
-  // ---- synthesis (template-grounded) ----
-  function synthesize(query, lang, citations, calc, properties){
-    let body = '';
-    if (properties && properties.length){
-      body += lang==='ar' ? `تم العثور على ${properties.length} عقار مطابق:` : `Found ${properties.length} matching listings.`;
+  // ---- cards (one per structured block the agent returns) ----
+  const BLOCK = {
+    afford(d, t){
+      const r = [row(t.income, AEDs(d.income_aed)), row(t.maxLoan, AEDs(d.max_loan_dbr_aed)), row(t.priceFull, AEDs(d.price_full_ltv_aed) + ' · ' + d.ltv_pct_at_full + '% LTV'), row(t.cashNeeded, AEDs(d.cash_needed_full_ltv_aed))];
+      if (d.max_price_aed != null) r.push(row(t.maxPrice, AEDs(d.max_price_aed)), row(t.limited, d.limited_by==='income'?t.income_:t.cash_), row(t.upfrontAt, AEDs(d.upfront_at_max_aed)));
+      return card(t.affordTitle, r);
+    },
+    mortgage(d, t){
+      const r = [row(t.price, AEDs(d.price_aed)), row(t.ltv, d.ltv_pct + '%'), row(t.loan, AEDs(d.loan_aed)), row(t.down, AEDs(d.min_down_payment_aed)),
+        row(t.inst, AEDs(d.instalment_aed)), row(t.dbr, d.dbr_used_pct + '% / ' + d.dbr_limit_pct + '%'), row(t.upfront, AEDs(d.upfront_cash_aed)), row(t.incomeOk, d.income_ok ? t.yes : t.no)];
+      if (d.cash_aed != null) r.push(row(t.cashCheck, d.cash_ok ? t.covers : t.short + ' ' + AEDs(d.cash_gap_aed)));
+      return card(t.mortgageTitle, r);
+    },
+    fees(d, t){ return card(t.feesTitle, [row(t.price, AEDs(d.price_aed)), row(t.dld, AEDs(d.dld_fee_aed)), row(t.admin, AEDs(d.admin_fee_aed)), row(t.reg, AEDs(d.mortgage_registration_aed)), row(t.total, AEDs(d.total_aed))]); },
+    visa(d, t){
+      const r = [row(t.price, AEDs(d.price_aed)), row(t.threshold, AEDs(d.threshold_aed)), row(t.equity, AEDs(d.paid_equity_aed)), row(t.eligible, d.eligible ? t.yes : t.no)];
+      if (d.meets_value_threshold) r.push(row(t.finEq, AEDs(d.financed_equity_aed)), row(t.finOk, d.eligible_if_financed ? t.yes : t.no));
+      return card(t.visaTitle, r);
+    },
+    yield(d, t){ return card(t.yieldTitle, [row(t.price, AEDs(d.price_aed)), row(t.rent, AEDs(d.rent_annual_aed)), row(t.gross, d.gross_yield_pct + '%'), row(t.net, d.net_yield_pct + '%')]); },
+    whatif(d, t){
+      if (!d.changes.length) return '';
+      const L2 = k => ({max_loan_dbr_aed:t.maxLoan, max_price_aed:t.maxPrice, price_full_ltv_aed:t.priceFull, cash_needed_full_ltv_aed:t.cashNeeded, loan_aed:t.loan, instalment_aed:t.inst, dbr_used_pct:t.dbr, upfront_cash_aed:t.upfront, min_down_payment_aed:t.down}[k] || k);
+      const fmtv = (k, v) => k.endsWith('_pct') ? v + '%' : AEDs(v);
+      return `<div class="calc-card"><div class="ck">${t.whatifTitle}</div><table class="mini-table"><tr><th>${t.what}</th><th>${t.old}</th><th>${t.new_}</th></tr>${d.changes.map(c => `<tr><td>${L2(c.key)}</td><td>${fmtv(c.key, c.old)}</td><td>${fmtv(c.key, c.new)} <small class="${c.delta<0?'neg':'pos'}">${c.delta<0?'▼':'▲'}</small></td></tr>`).join('')}</table></div>`;
+    },
+    area(d, t){ return card(esc(d.area) + ' — ' + t.areaTitle, [row(t.listings, d.listings), row(t.ppsf, N(d.avg_price_per_sqft_aed)), row(t.yld, d.avg_yield_pct + '%'), row(t.range, AEDs(d.min_price_aed) + ' – ' + AEDs(d.max_price_aed))]); },
+    compare(d, t){
+      const b = d.best, mark = (id, key) => (b[key] === id ? ' class="best"' : '');
+      const cells = (fn) => d.rows.map(fn).join('');
+      return `<div class="calc-card"><div class="ck">${t.cmpTitle}</div><div class="tscroll"><table class="mini-table cmp"><tr><th></th>${cells(r => `<th>${esc(r.title)}</th>`)}</tr>
+        <tr><td>${t.cmp_price}</td>${cells(r => `<td${mark(r.id,'price')}>${AEDs(r.price_aed)}</td>`)}</tr>
+        <tr><td>${t.cmp_size}</td>${cells(r => `<td${mark(r.id,'size')}>${N(r.size_sqft)}</td>`)}</tr>
+        <tr><td>${t.cmp_ppsf}</td>${cells(r => `<td${mark(r.id,'price_per_sqft')}>${N(r.price_per_sqft_aed)}</td>`)}</tr>
+        <tr><td>${t.cmp_vs}</td>${cells(r => `<td>${r.vs_area_avg_pct>0?'+':''}${r.vs_area_avg_pct}%</td>`)}</tr>
+        <tr><td>${t.cmp_yield}</td>${cells(r => `<td${mark(r.id,'net_yield')}>${r.net_yield_est_pct}%</td>`)}</tr>
+        <tr><td>${t.cmp_cash}</td>${cells(r => `<td${mark(r.id,'min_cash')}>${AEDs(r.min_cash_aed)}</td>`)}</tr>
+        ${d.rows[0].income_ok !== undefined ? `<tr><td>${t.cmp_inc}</td>${cells(r => `<td>${r.income_ok ? t.yes : t.no}</td>`)}</tr>` : ''}</table></div></div>`;
+    },
+    shortlist(d, t){
+      if (!d.items.length) return '';
+      return `<div class="calc-card"><div class="ck">${t.shortlist} (${d.size})</div>${d.items.map(p => row(esc(p.title), AEDs(p.price_aed))).join('')}</div>`;
+    },
+    properties(d, t){
+      if (!d.items.length && !d.alternatives.length) return '';
+      const list = d.items.length ? d.items : d.alternatives;
+      return `<div class="prop-cards">${list.map(p => `
+        <div class="prop-card">
+          <div class="pc-main">
+            <div class="pc-title">${esc(p.title)} <span class="pid">${p.id}</span></div>
+            <div class="pc-meta">${p.bedrooms===0?'Studio':p.bedrooms+'BR'} · ${N(p.size_sqft)} sqft · ${esc(p.area)} · ${p.status}</div>
+            <div class="pc-actions"><button onclick="sendText('save ${p.id}')">${t.save}</button><button onclick="sendText('fees on ${p.id}')">${t.fees}</button><button onclick="sendText('golden visa on ${p.id}')">${t.visa}</button></div>
+          </div>
+          <div><div class="pc-price">${AEDs(p.price_aed)}</div><div class="pc-yield">est. yield ${p.yield_est_pct}%</div></div>
+        </div>`).join('')}</div>`;
+    },
+    citations(d){
+      return `<div class="citations">${d.map(c => `
+        <details class="citation" dir="${/[؀-ۿ]/.test(c.text)?'rtl':'ltr'}">
+          <summary><span>${esc(c.title)}</span><span class="rel">${c.routed ? 'routed' : 'relevance ' + c.relevance}</span></summary>
+          <div class="ctext">${esc(c.text)}<div class="csrc">${esc(c.source)}</div></div>
+        </details>`).join('')}</div>`;
+    },
+    handoff(d, t){
+      const p = d.profile, rows = [];
+      Object.keys(p).forEach(k => { if (typeof p[k] !== 'object') rows.push(row(esc(k), typeof p[k]==='number' ? (Number.isInteger(p[k]) ? N(p[k]) : p[k]) : esc(p[k]))); });
+      d.shortlist.forEach(s => rows.push(row(esc(s.title), AEDs(s.price_aed))));
+      if (!d.shortlist.length && d.focus) rows.push(row(esc(d.focus.title), AEDs(d.focus.price_aed)));
+      const c = d.contact; if (c.name) rows.push(row('name', esc(c.name))); if (c.phone) rows.push(row('phone', esc(c.phone))); if (c.email) rows.push(row('email', esc(c.email)));
+      window.__handoff = d;
+      return `<div class="calc-card"><div class="ck">${t.handTitle}</div>${rows.join('')}<div class="pc-actions" style="margin-top:10px"><button onclick="copyHandoff(this)">${t.copy}</button><button onclick="downloadHandoff()">${t.dl}</button></div></div>`;
     }
-    if (calc){
-      body += (body?'\n\n':'') + (lang==='ar' ? 'نتيجة الحساب مرفقة أدناه.' : 'Calculation results are shown below — computed deterministically, not estimated by a language model.');
-    }
-    if (citations && citations.length){
-      const top = citations.slice(0,2).map(c=>`${c.title}: ${c.text}`).join('\n\n');
-      body += (body?'\n\n':'') + top;
-    }
-    if (!body) body = lang==='ar' ? 'لم يتم العثور على معلومات كافية.' : 'No sufficiently relevant information was found — try rephrasing.';
-    return `${body}\n\n---\n${lang==='ar'?DISCLAIMER_AR:DISCLAIMER_EN}`;
+  };
+
+  function handoffText(d){
+    const lines = ['UAE property lead'];
+    Object.keys(d.profile).forEach(k => { if (typeof d.profile[k] !== 'object') lines.push(k + ': ' + d.profile[k]); });
+    d.shortlist.forEach(s => lines.push('Shortlist: ' + s.title + ' (' + s.id + ') AED ' + N(s.price_aed)));
+    if (!d.shortlist.length && d.focus) lines.push('Interested in: ' + d.focus.title + ' (' + d.focus.id + ') AED ' + N(d.focus.price_aed));
+    Object.keys(d.contact).forEach(k => lines.push(k + ': ' + d.contact[k]));
+    return lines.join('\n');
+  }
+  function copyHandoff(btn){ const t = L[currentLang]; navigator.clipboard.writeText(handoffText(window.__handoff)).then(() => { const o = btn.textContent; btn.textContent = t.copied; setTimeout(() => btn.textContent = o, 1400); }); }
+  function downloadHandoff(){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(window.__handoff, null, 2)], {type:'application/json'}));
+    a.download = 'broker-handoff.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  // ---- UI ----
-  function setLang(lang){
-    currentLang = lang;
-    document.getElementById('langEn').classList.toggle('active', lang==='en');
-    document.getElementById('langAr').classList.toggle('active', lang==='ar');
-    const input = document.getElementById('chatInput');
-    input.setAttribute('dir', lang==='ar'?'rtl':'ltr');
-    input.placeholder = lang==='ar' ? 'أبحث عن شقة غرفتين في قرية جميرا الدائرية' : 'Find me a 2BR in JVC under 1.5 million';
-    renderChips();
+  // ---- "how I got this": a replay of what the agent actually did this turn ----
+  function agentPanel(r, t){
+    const ok = r.checks.filter(c => c.ok).length;
+    const goals = r.goals.length ? r.goals.join(' · ') : t.noGoals;
+    const plan = r.plan.length ? r.plan.map(s => `<li class="${s.status}"><b>${s.tool}</b> <span>${esc(s.detail || '')}</span></li>`).join('') : '';
+    const checks = r.checks.length ? r.checks.map(c => `<li class="${c.ok?'ok':'bad'}"><b>${c.ok?'✓':'✗'} ${c.id}</b> <span>${esc(c.detail)}</span></li>`).join('') : '';
+    const trace = r.trace.map(x => `<li><b>${x.agent}</b> ${x.action} <span>${esc(x.detail)}</span></li>`).join('');
+    return `<details class="agent-panel"><summary>◆ ${t.how} · ${r.plan.length} ${t.steps}${r.checks.length ? ' · ' + ok + '/' + r.checks.length + ' ' + t.checks + (ok===r.checks.length?' ✓':' ✗') : ''}</summary>
+      <div class="ap-body"><div class="ap-h">${t.understood}</div><div class="ap-goals">${esc(goals)}</div>
+      ${plan ? `<div class="ap-h">${t.plan}</div><ol>${plan}</ol>` : ''}
+      ${checks ? `<div class="ap-h">${t.verify}</div><ul>${checks}</ul>` : ''}
+      <div class="ap-h">${t.replay}</div><ul class="ap-trace">${trace}</ul></div></details>`;
   }
 
-  function renderChips(){
-    const chips = currentLang==='ar' ? [
-      "أبحث عن شقة غرفتين في قرية جميرا الدائرية تحت 1.5 مليون",
-      "ما هي رسوم دائرة الأراضي والأملاك؟",
-      "هل أنا مؤهل للتأشيرة الذهبية؟",
-    ] : [
-      "Find me a 2BR in JVC under 1.5 million",
-      "What are the DLD transfer fees?",
-      "Am I eligible for a Golden Visa on a 2.5M property?",
-      "Check my mortgage — income 45000, price 2000000, first property",
-    ];
-    const box = document.getElementById('quickChips');
-    box.innerHTML = chips.map(c => `<div class="quick-chip" onclick="document.getElementById('chatInput').value=this.dataset.full; sendMessage();" data-full="${c.replace(/"/g,'&quot;')}">${c.length>44?c.slice(0,44)+'…':c}</div>`).join('');
-  }
-
-  function renderProfileStrip(){
-    const strip = document.getElementById('profileStrip');
-    const items = [
-      ['budget', SLOTS.budget ? `AED ${SLOTS.budget.toLocaleString()}` : 'budget'],
-      ['area', SLOTS.area || 'area'],
-      ['bedrooms', SLOTS.bedrooms!=null ? (SLOTS.bedrooms===0?'studio':SLOTS.bedrooms+'BR') : 'bedrooms'],
-      ['income', SLOTS.monthlyIncome ? `AED ${SLOTS.monthlyIncome.toLocaleString()}/mo` : 'income'],
-    ];
-    strip.innerHTML = items.map(([k,v]) => `<div class="slot-chip ${SLOTS[k==='income'?'monthlyIncome':k]!=null?'filled':''}">${v}</div>`).join('');
-  }
-
+  // ---- chat plumbing ----
   function addMessage(role, html, dir){
     const log = document.getElementById('chatLog');
     const div = document.createElement('div');
@@ -473,155 +501,88 @@
     if (dir) div.setAttribute('dir', dir);
     div.innerHTML = html;
     log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
+    if (role === 'bot' && !div.classList.contains('thinking')) log.scrollTop = Math.max(0, div.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 10);
+    else log.scrollTop = log.scrollHeight;
     return div;
   }
-
-  function propCardsHtml(properties){
-    if (!properties.length) return '';
-    return `<div class="prop-cards">${properties.map(p => `
-      <div class="prop-card">
-        <div class="pc-main">
-          <div class="pc-title">${p.title}</div>
-          <div class="pc-meta">${p.bedrooms===0?'Studio':p.bedrooms+'BR'} · ${p.size_sqft} sqft · ${p.area} · ${p.status}</div>
-        </div>
-        <div>
-          <div class="pc-price">AED ${p.price_aed.toLocaleString()}</div>
-          <div class="pc-yield">est. yield ${p.yield_est_pct}%</div>
-        </div>
-      </div>`).join('')}</div>`;
+  function renderReply(r){
+    const t = L[r.language] || L.en;
+    let html = `<div class="answer">${esc(r.answer).replace(/\n/g, '<br>')}</div>`;
+    r.blocks.forEach(b => { if (BLOCK[b.type]) html += BLOCK[b.type](b.data, t); });
+    if (r.lead) html += `<div class="lead-banner"><span>${t.leadNote}</span></div>`;
+    html += agentPanel(r, t);
+    addMessage('bot', html, r.language === 'ar' ? 'rtl' : 'ltr');
+    renderChips(r.suggestions, r.ask);
+    renderProfileStrip();
   }
-
-  function calcCardHtml(calc){
-    if (!calc) return '';
-    let html = '';
-    if (calc.mortgage){
-      const m = calc.mortgage;
-      html += `<div class="calc-card"><div class="ck">Mortgage estimate (rule-based)</div>
-        <div class="calc-row"><span>Max LTV</span><span class="cv">${m.max_ltv_pct}%</span></div>
-        <div class="calc-row"><span>Max loan</span><span class="cv">AED ${m.max_loan_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>Min down payment</span><span class="cv">AED ${m.min_down_payment_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>Indicative instalment/mo</span><span class="cv">AED ${m.indicative_monthly_instalment_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>DBR-binding?</span><span class="cv">${m.dbr_likely_binding_constraint?'yes — income may limit you before LTV does':'no'}</span></div>
-      </div>`;
-    }
-    if (calc.golden_visa){
-      const g = calc.golden_visa;
-      html += `<div class="calc-card"><div class="ck">Golden Visa eligibility (rule-based)</div>
-        <div class="calc-row"><span>Paid-up equity</span><span class="cv">AED ${g.paid_equity_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>Threshold</span><span class="cv">AED ${g.threshold_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>Eligible</span><span class="cv">${g.eligible ? 'yes' : 'no — short by AED ' + g.shortfall_aed.toLocaleString()}</span></div>
-      </div>`;
-    }
-    if (calc.transaction_costs){
-      const t = calc.transaction_costs;
-      html += `<div class="calc-card"><div class="ck">Estimated transaction costs</div>
-        <div class="calc-row"><span>DLD transfer fee (4%)</span><span class="cv">AED ${t.dld_transfer_fee_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>Mortgage registration</span><span class="cv">AED ${t.mortgage_registration_fee_aed.toLocaleString()}</span></div>
-        <div class="calc-row"><span>Estimated total</span><span class="cv">AED ${t.estimated_total_aed.toLocaleString()}</span></div>
-      </div>`;
-    }
-    return html;
+  function renderChips(sugg, ask){
+    const box = document.getElementById('quickChips');
+    const label = ask ? `<span class="chip-label">${L[currentLang].yourAnswer}:</span>` : '';
+    box.innerHTML = label + sugg.map(s => `<div class="quick-chip${s.slot?' example':''}" data-text="${esc(s.text)}">${esc(s.label)}</div>`).join('');
+    box.querySelectorAll('.quick-chip').forEach(el => el.addEventListener('click', () => sendText(el.dataset.text)));
   }
-
-  function citationsHtml(citations){
-    if (!citations.length) return '';
-    return `<div class="citations">${citations.map(c => `
-      <details class="citation" dir="${c.language==='ar'?'rtl':'ltr'}">
-        <summary><span>[${c.language.toUpperCase()}] ${c.title}</span><span style="color:var(--teal-bright); font-family:var(--mono);">hybrid ${c.hybridScore}</span></summary>
-        <div class="ctext">${c.text}</div>
-      </details>`).join('')}</div>`;
+  function renderProfileStrip(){
+    const strip = document.getElementById('profileStrip'), p = session.profile, t = L[currentLang];
+    const items = [
+      ['budget', p.budget != null ? AEDs(p.budget) : t.budget, p.budget != null],
+      ['area', p.area || t.area, !!p.area],
+      ['beds', p.bedrooms != null ? (p.bedrooms === 0 ? 'studio' : p.bedrooms + (p.bedrooms_op === 'min' ? '+' : '') + 'BR') : t.beds, p.bedrooms != null],
+      ['income', p.income != null ? AEDs(p.income) + '/mo' : t.inc, p.income != null],
+    ];
+    if (p.cash != null) items.push(['cash', t.cash + ' ' + AEDs(p.cash), true]);
+    if (p.price != null) items.push(['price', t.prc + ' ' + AEDs(p.price), true]);
+    if (session.shortlist.length) items.push(['sl', '★ ' + session.shortlist.length + ' ' + t.saved, true]);
+    const any = Object.keys(p).length || session.shortlist.length;
+    strip.innerHTML = items.map(([k, v, on]) => `<div class="slot-chip ${on ? 'filled' : ''}">${esc(v)}</div>`).join('') +
+      (any ? `<div class="slot-chip reset" onclick="resetMemory()">✕ ${t.reset}</div>` : '');
   }
-
-  function leadBannerHtml(lead){
-    if (!lead) return '';
-    return `<div class="lead-banner"><span>${lead.reason}</span><button onclick="alert('Demo only — in production this routes to a RERA-licensed broker.')">Connect with a broker</button></div>`;
+  function resetMemory(){
+    session = agent.newSession();
+    const r = agent.handle('start over', session); session.turn_count = 0;
+    renderReply(r);
   }
-
-  function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
-
+  function setLang(lang){
+    currentLang = lang;
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    document.getElementById('langAr').classList.toggle('active', lang === 'ar');
+    const input = document.getElementById('chatInput');
+    input.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    input.placeholder = L[lang].ph;
+    if (agent) { const r = agent.handle(lang === 'ar' ? 'مرحبا' : 'hi', session); session.turn_count = Math.max(0, session.turn_count - 1); renderChips(r.suggestions, null); renderProfileStrip(); }
+  }
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+  function sendText(text){ document.getElementById('chatInput').value = text; return sendMessage(); }
   async function sendMessage(){
     const input = document.getElementById('chatInput');
-    const query = input.value.trim();
-    if (!query) return;
-    turnCount++;
-
-    const dir = currentLang==='ar' ? 'rtl' : 'ltr';
-    addMessage('user', query, dir);
-    input.value = '';
-
-    const thinking = addMessage('bot', '…', dir);
-    await sleep(180);
-
-    const language = detectLanguage(query)==='ar' || currentLang==='ar' ? 'ar' : 'en';
-    const intent = classifyIntent(query);
-
-    // update slots from this turn
-    const budget = extractBudget(query); if (budget) SLOTS.budget = budget;
-    const bedrooms = extractBedrooms(query); if (bedrooms!=null) SLOTS.bedrooms = bedrooms;
-    const area = extractArea(query); if (area) SLOTS.area = area;
-    const income = extractIncome(query); if (income) SLOTS.monthlyIncome = income;
-    if (/golden visa/i.test(query)) SLOTS.checkGoldenVisa = true;
-    renderProfileStrip();
-
-    let properties = [];
-    if (intent==='property_search' || SLOTS.area || SLOTS.budget){
-      properties = searchProperties({maxBudget:SLOTS.budget, minBedrooms:SLOTS.bedrooms, area:SLOTS.area, topK:5});
-    }
-
-    let calc = null;
-    const priceMatch = extractBudget(query.replace(/income[^\d]*\d+/i,'')); // crude second-number heuristic
-    if (intent==='mortgage_calculation' || (SLOTS.monthlyIncome && priceMatch)){
-      const price = priceMatch || SLOTS.budget || 1500000;
-      calc = calc || {};
-      calc.mortgage = computeMortgage(price, SLOTS.monthlyIncome || 30000, 0, true, false);
-    }
-    if (intent==='golden_visa' || SLOTS.checkGoldenVisa){
-      const price = priceMatch || SLOTS.budget || 2000000;
-      calc = calc || {};
-      calc.golden_visa = computeGoldenVisa(price, 0);
-    }
-    if (/transfer fee|transaction cost|dld fee|رسوم/i.test(query)){
-      const price = priceMatch || SLOTS.budget || 1000000;
-      calc = calc || {};
-      calc.transaction_costs = computeTransactionCosts(price, 0);
-    }
-
-    let citations = [];
-    if (intent==='legal_question' || (!properties.length && !calc)){
-      citations = hybridSearch(query, 4, language);
-    }
-
-    const lead = assessLead();
-    const answer = synthesize(query, language, citations, calc, properties);
-
+    const text = input.value.trim();
+    if (!text || busy || !agent) return;
+    busy = true; input.value = '';
+    const dir = /[؀-ۿ]/.test(text) ? 'rtl' : 'ltr';
+    addMessage('user', esc(text), dir);
+    const thinking = addMessage('bot', '<span class="dots">…</span>', dir);
+    await sleep(220);
+    let r;
+    try { r = agent.handle(text, session, 'auto'); }
+    catch (e) { thinking.remove(); addMessage('bot', 'Something went wrong in the agent: ' + esc(e.message), 'ltr'); busy = false; return; }
     thinking.remove();
-    const trace = [`Router: lang=${language} intent=${intent}`];
-    if (properties.length) trace.push(`PropertySearch: ${properties.length} matches`);
-    if (citations.length) trace.push(`Retrieval: ${citations.length} chunks`);
-    if (calc) trace.push(`Calculation: ${Object.keys(calc).join(', ')}`);
-    if (lead) trace.push('Compliance: lead qualified');
-
-    let html = answer.replace(/\n/g,'<br>');
-    html += propCardsHtml(properties);
-    html += calcCardHtml(calc);
-    html += citationsHtml(citations);
-    html += leadBannerHtml(lead);
-    html += `<div class="msg-trace">${trace.map(t=>`<span>◆</span>${t}`).join(' ')}</div>`;
-
-    addMessage('bot', html, dir);
+    renderReply(r);
+    busy = false;
   }
+  document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); sendMessage(); } });
 
-  document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); sendMessage(); } });
-
-  loadData().then(() => {
-    renderChips();
-    renderProfileStrip();
-    addMessage('bot', currentLang==='ar' ? 'مرحباً! أخبرني عن ميزانيتك والمنطقة التي تفضلها، أو اسألني عن الرهن العقاري أو التأشيرة الذهبية أو القوانين العقارية.' : "Hi — tell me your budget and preferred area, or ask about mortgages, the Golden Visa, or property law. Try one of the suggestions below.", 'ltr');
+  async function loadAll(){
+    const get = async f => { const res = await fetch(f); if (!res.ok) throw new Error(f + ' → HTTP ' + res.status); return res.json(); };
+    const [corpus, listings, lexicon] = await Promise.all([get('corpus.json'), get('listings.json'), get('agent_lexicon.json')]);
+    return UAEAgent.create({ corpus, listings, lexicon });
+  }
+  loadAll().then(a => {
+    agent = a; session = agent.newSession();
+    const r = agent.handle('hi', session); session.turn_count = 0;
+    renderReply(r);
   }).catch(err => {
-    addMessage('bot', `Could not load data files: ${err.message}. Make sure corpus.json and listings.json sit next to this page.`, 'ltr');
+    const t = L[currentLang];
+    addMessage('bot', `${t.loadErr}: ${esc(err.message)}.<br>${t.startServer}`, 'ltr');
   });
-
 </script>
 </body>
 </html>

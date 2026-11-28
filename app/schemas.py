@@ -40,3 +40,30 @@ class QueryResponse(BaseModel):
     lead_signal: Optional[dict] = None
     agent_trace: List[dict] = []
     latency_ms: float
+
+
+class ChatRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = None
+    language: Optional[Literal["en", "ar", "auto"]] = "auto"
+
+
+class ChatResponse(BaseModel):
+    """Reply of the stateful agent (POST /chat)."""
+    answer: str
+    language: str
+    session_id: str
+    goals: List[str] = []
+    plan: List[dict] = []
+    assumptions: List[dict] = []
+    blocks: List[dict] = []
+    suggestions: List[dict] = []
+    ask: Optional[str] = None
+    checks: List[dict] = []
+    verified: bool = True
+    trace: List[dict] = []
+    profile: dict = {}
+    shortlist: List[str] = []
+    focus_id: Optional[str] = None
+    lead: Optional[dict] = None
+    latency_ms: float = 0.0
